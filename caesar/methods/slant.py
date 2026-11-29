@@ -364,7 +364,7 @@ def optimize_slant_hold_lengths(last_data, target, method_flags, values, hold_le
             segment = calculate_slant({
                 "last_data": dict(last_data), "target": dict(target),
                 "method": flags, "values": known,
-            })
+            }, None)
             points = [dict(last_data)] + [dict(point) for point in segment]
             candidates.append(evaluate_candidate(
                 method=f"Slant HOLD={hold:g}", points=points,
