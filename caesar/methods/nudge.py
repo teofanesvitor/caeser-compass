@@ -2,7 +2,7 @@ import json
 import numpy as np
 from scipy.optimize import brentq
 
-from clsTrajectoryCalculation import (
+from caesar.core.clsTrajectoryCalculation import (
     WellTrajectory,
     normalize_angle_deg,
     spatial_angle,
