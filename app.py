@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from caesar.core.trajectory import WellTrajectory
+from caesar.core.clsTrajectoryCalculation import WellTrajectory
 from caesar.planner.json_runner import run_plan
 
 st.set_page_config(page_title="Caesar Compass | Trajectory Workbench", layout="wide")
@@ -17,7 +17,7 @@ st.caption("Ambiente de planejamento multialvo, análise geométrica de anticoli
 
 if "targets" not in st.session_state:
     st.session_state.targets = pd.DataFrame([
-        {"name": "ALVO_1", "tvd": 1800.0, "ns": 250.0, "ew": 180.0, "tolerance": 1.0}
+        {"name": "ALVO_1", "tvd": 1800.0, "ns": 250.0, "ew": 180.0, "tolerance": 1.0, "inclination": None, "azimuth": None}
     ])
 if "reference_wells" not in st.session_state:
     st.session_state.reference_wells = []
@@ -51,6 +51,8 @@ with tabs[0]:
             "ns": st.column_config.NumberColumn("Northing (m)", required=True),
             "ew": st.column_config.NumberColumn("Easting (m)", required=True),
             "tolerance": st.column_config.NumberColumn("Tolerância (m)", min_value=0.001, required=True),
+            "inclination": st.column_config.NumberColumn("INC final", min_value=0.0, max_value=180.0),
+            "azimuth": st.column_config.NumberColumn("AZI final", min_value=0.0, max_value=360.0),
         },
         key="targets_editor",
     )
@@ -67,9 +69,21 @@ with tabs[0]:
         use_curve = st.checkbox("Dogleg Curve-Hold", value=True)
         curve_dls = st.number_input("DLS Curve-Hold (°/30 m)", min_value=0.1, value=2.5, step=0.1)
         use_hold = st.checkbox("Hold", value=False)
+        use_slant = st.checkbox("Slant", value=False)
+        slant_known = st.selectbox("Parâmetro conhecido do Slant", ["dls", "kop", "inclination"], disabled=not use_slant)
+        slant_value = st.number_input("Valor conhecido", min_value=0.001, value=2.0, step=0.1, disabled=not use_slant)
+        slant_hold_min = st.number_input("HOLD_LEN mínimo (m)", min_value=0.0, value=50.0, step=10.0, disabled=not use_slant)
+        slant_hold_max = st.number_input("HOLD_LEN máximo (m)", min_value=0.0, value=300.0, step=10.0, disabled=not use_slant)
+        slant_hold_step = st.number_input("Passo HOLD_LEN (m)", min_value=0.1, value=25.0, step=5.0, disabled=not use_slant)
     with c3:
         st.markdown("**Busca**")
         max_candidates = st.number_input("Máx. candidatos", min_value=1, max_value=1000, value=100, step=10)
+        use_nudge = st.checkbox("Nudge", value=False)
+        nudge_dls = st.number_input("DLS Nudge", min_value=0.001, value=2.0, step=0.1, disabled=not use_nudge)
+        use_toolface = st.checkbox("Dogleg Toolface", value=False)
+        toolface = st.number_input("Toolface", value=0.0, step=5.0, disabled=not use_toolface)
+        toolface_dls = st.number_input("DLS Toolface", min_value=0.001, value=2.0, step=0.1, disabled=not use_toolface)
+        toolface_extension = st.number_input("Extensão Toolface (m)", min_value=0.1, value=100.0, step=10.0, disabled=not use_toolface)
         st.caption("A busca compara combinações completas e seleciona o menor MD final entre as trajetórias viáveis.")
 
 with tabs[1]:
@@ -98,7 +112,8 @@ with tabs[1]:
             md = pd.to_numeric(frame[col("md", "depth")], errors="raise").to_numpy()
             inc = pd.to_numeric(frame[col("inc", "inclination")], errors="raise").to_numpy()
             azi = pd.to_numeric(frame[col("azi", "azimuth")], errors="raise").to_numpy()
-            trajectory = WellTrajectory(md, inc, azi, tvd_offset=ref_tvd, north_offset=ref_ns, east_offset=ref_ew)
+            trajectory = WellTrajectory(md, inc, azi, north_offset=ref_ns, east_offset=ref_ew)
+            trajectory.tvd += ref_tvd
             survey = []
             for i in range(len(md)):
                 survey.append({
@@ -138,6 +153,7 @@ with tabs[2]:
 if run:
     try:
         targets = edited_targets.dropna(subset=["name", "tvd", "ns", "ew"]).to_dict("records")
+        targets = [{k: v for k, v in item.items() if pd.notna(v)} for item in targets]
         if not targets:
             raise ValueError("Cadastre pelo menos um alvo.")
         methods = {}
@@ -149,12 +165,25 @@ if run:
         if use_curve:
             methods["Dogleg Curve-Hold"] = {"type": "dogleg_curve_hold", "params": {"dls": curve_dls}}
         if use_hold:
-            methods["Hold"] = {"type": "hold", "params": {}}
+            methods["Hold"] = {"type": "hold", "params": {}, "role": "terminal"}
+        if use_slant:
+            if slant_hold_max < slant_hold_min:
+                raise ValueError("HOLD_LEN máximo deve ser maior ou igual ao mínimo.")
+            flags = {"kop": slant_known == "kop", "dls": slant_known == "dls",
+                     "inclination": slant_known == "inclination", "hold_len": False}
+            methods["Slant"] = {"type": "slant", "role": "terminal", "params": {
+                "method_flags": flags, "values": {slant_known: slant_value},
+                "hold_lengths": {"min": slant_hold_min, "max": slant_hold_max, "step": slant_hold_step}}}
+        if use_nudge:
+            methods["Nudge"] = {"type": "nudge", "params": {"dls": nudge_dls}}
+        if use_toolface:
+            methods["Dogleg Toolface"] = {"type": "dogleg_toolface", "role": "terminal",
+                "params": {"tool_face": toolface, "dls": toolface_dls, "extension": toolface_extension}}
         if not methods:
             raise ValueError("Selecione pelo menos um método.")
         config = {
             "last_data": {"depth": md0, "inclination": inc0, "azimuth": azi0,
-                          "verticalDepth": tvd0, "ns": ns0, "ew": ew0},
+                          "verticalDepth": tvd0, "ns": ns0, "ew": ew0, "displacement": 0.0},
             "targets": targets,
             "constraints": {"max_dls": max_dls, "max_inclination": max_inc,
                             "position_tolerance": pos_tol, "minimum_extension": 0.0},
