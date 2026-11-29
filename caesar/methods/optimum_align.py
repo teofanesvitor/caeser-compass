@@ -4,7 +4,7 @@ from math import pi, sin
 import numpy as np
 from scipy.optimize import least_squares
 
-from clsTrajectoryCalculation import (
+from caesar.core.clsTrajectoryCalculation import (
     WellTrajectory,
     deg2rad,
     gamma_factor,
