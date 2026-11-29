@@ -301,7 +301,7 @@ def normalize_angle_rad(a):
 TOL = 1e-3  # ~0 (1 mm)
 
 
-def target_reached(point, target):
+def target_reached(point, target, tolerance=TOL):
     if target is None:
         return False
     else:
@@ -310,9 +310,9 @@ def target_reached(point, target):
         dew = abs(point["ew"] - target["ew"])
 
     return (
-        dtvd <= TOL and
-        dns <= TOL and
-        dew <= TOL
+        dtvd <= tolerance and
+        dns <= tolerance and
+        dew <= tolerance
     )
 
 
