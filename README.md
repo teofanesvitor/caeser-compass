@@ -76,4 +76,4 @@ Azimute em graus: 0° = Norte, sentido horário. Coordenadas: NS positivo para N
 
 Os testes rápidos (`pytest -q`) validam a integridade desse catálogo e executam testes unitários/sintéticos dos métodos e do planejador. Eles **não** executam varreduras extensas de parâmetros para cada poço.
 
-Quando os dados numéricos de cada tabela forem transcritos e revisados, os cenários completos devem ser marcados como testes de regressão de referência e executados separadamente, por exemplo com `pytest -m reference`. Assim, a suíte padrão permanece rápida e determinística.
+Quando os dados numéricos de cada tabela forem transcritos e revisados, os cenários completos serão adicionados como testes de regressão de referência, com marcador próprio e execução separada. As simulações de busca/otimização não entrarão na suíte padrão. Assim, a suíte comum permanece rápida e determinística.
