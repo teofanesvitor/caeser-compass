@@ -1,6 +1,6 @@
 import numpy as np
 
-from clsTrajectoryCalculation import (
+from caesar.core.clsTrajectoryCalculation import (
     WellTrajectory,
     deg2rad,
     target_reached,
