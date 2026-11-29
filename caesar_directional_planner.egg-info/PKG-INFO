@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: caesar-directional-planner
+Version: 0.1.0
+Summary: Directional well trajectory planning and candidate optimization
+Requires-Python: >=3.10
+Requires-Dist: numpy>=1.24
+Requires-Dist: scipy>=1.10
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4; extra == "dev"
+Provides-Extra: ui
+Requires-Dist: streamlit>=1.35; extra == "ui"
+Requires-Dist: plotly>=5.20; extra == "ui"
+Requires-Dist: pandas>=2.0; extra == "ui"

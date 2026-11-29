@@ -4,14 +4,14 @@ from math import pi, sin
 import numpy as np
 from scipy.optimize import least_squares
 
-from caesar.core.trajectory import (
+from clsTrajectoryCalculation import (
     WellTrajectory,
     deg2rad,
     gamma_factor,
     normalize_angle_deg,
     rad2deg,
     spatial_angle,
-    target_reached,
+    target_reached
 )
 
 
@@ -164,28 +164,43 @@ def _extract_inputs(params):
     )
 
 
-def _curve_hold_curve_residuals(x, theta0, phi0, theta_f, phi_f, dls1, dls2, delta_tvd, delta_n, delta_e):
+def _curve_hold_curve_residuals(
+    x, theta0, phi0, theta_f, phi_f, dls1_rad, dls2_rad,
+    cos_t0, s_t0_c_p0, s_t0_s_p0,
+    cos_tf, s_tf_c_pf, s_tf_s_pf,
+    delta_tvd, delta_n, delta_e,
+):
     # Three residuals for the three unknowns:
     # intermediate inclination, intermediate azimuth and hold length.
+    #
+    # theta0/phi0/theta_f/phi_f are constant for every call the solver makes
+    # within one DLS candidate, so their trig terms (cos_t0, s_t0_c_p0, ...)
+    # and the DLS values in radians are computed once by the caller instead
+    # of being recomputed on every residual evaluation.
     theta, phi, hold_length = x
 
     eps1 = spatial_angle(theta0, phi0, theta, phi)
     eps2 = spatial_angle(theta, phi, theta_f, phi_f)
 
-    l1 = 30.0 * eps1 / deg2rad(dls1)
-    l2 = 30.0 * eps2 / deg2rad(dls2)
+    l1 = 30.0 * eps1 / dls1_rad
+    l2 = 30.0 * eps2 / dls2_rad
     g1 = gamma_factor(l1, eps1)
     g2 = gamma_factor(l2, eps2)
 
-    tvd = (g1 * (np.cos(theta0) + np.cos(theta)) +
-           hold_length * np.cos(theta) +
-           g2 * (np.cos(theta) + np.cos(theta_f)))
-    north = (g1 * (np.sin(theta0) * np.cos(phi0) + np.sin(theta) * np.cos(phi)) +
-             hold_length * np.sin(theta) * np.cos(phi) +
-             g2 * (np.sin(theta) * np.cos(phi) + np.sin(theta_f) * np.cos(phi_f)))
-    east = (g1 * (np.sin(theta0) * np.sin(phi0) + np.sin(theta) * np.sin(phi)) +
-            hold_length * np.sin(theta) * np.sin(phi) +
-            g2 * (np.sin(theta) * np.sin(phi) + np.sin(theta_f) * np.sin(phi_f)))
+    cos_t = np.cos(theta)
+    sin_t = np.sin(theta)
+    s_t_c_p = sin_t * np.cos(phi)
+    s_t_s_p = sin_t * np.sin(phi)
+
+    tvd = (g1 * (cos_t0 + cos_t) +
+           hold_length * cos_t +
+           g2 * (cos_t + cos_tf))
+    north = (g1 * (s_t0_c_p0 + s_t_c_p) +
+             hold_length * s_t_c_p +
+             g2 * (s_t_c_p + s_tf_c_pf))
+    east = (g1 * (s_t0_s_p0 + s_t_s_p) +
+            hold_length * s_t_s_p +
+            g2 * (s_t_s_p + s_tf_s_pf))
 
     return np.array([
         tvd - delta_tvd,
@@ -195,30 +210,24 @@ def _curve_hold_curve_residuals(x, theta0, phi0, theta_f, phi_f, dls1, dls2, del
     )
 
 
-def _solve_with_dls(theta0_deg, phi0_deg, theta_f_deg, phi_f_deg, dls1, dls2, delta_tvd, delta_n, delta_e):
-    # Solve one curve-hold-curve candidate with a fixed DLS pair.
-    theta0 = deg2rad(theta0_deg)
-    phi0 = deg2rad(phi0_deg)
-    theta_f = deg2rad(theta_f_deg)
-    phi_f = deg2rad(phi_f_deg)
-    theta_guess, phi_guess = target_direction_guess(delta_tvd, delta_n, delta_e)
-
-    x0 = [
-        0.5 * (theta_guess + theta_f) % pi,
-        phi_guess % (2 * pi),
-        max(np.hypot(delta_n, delta_e) * 0.3, 25.0),
-    ]
+def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, delta_tvd, delta_n, delta_e):
+    # Solve one curve-hold-curve candidate with a fixed DLS pair, warm-started
+    # from the previous candidate's solution (consecutive DLS values in the
+    # sweep are close, so their optimal solutions are close too).
+    dls1_rad = deg2rad(dls1)
+    dls2_rad = deg2rad(dls2)
 
     res = least_squares(
         _curve_hold_curve_residuals,
         x0=x0,
         bounds=BOUNDS,
-        args=(theta0, phi0, theta_f, phi_f, dls1, dls2, delta_tvd, delta_n, delta_e),
+        args=(theta0, phi0, theta_f, phi_f, dls1_rad, dls2_rad, *trig_consts, delta_tvd, delta_n, delta_e),
         method="trf",
-        ftol=1e-10,
-        xtol=1e-10,
-        gtol=1e-10,
-        max_nfev=2000,
+        tr_solver="exact",
+        ftol=1e-8,
+        xtol=1e-8,
+        gtol=1e-8,
+        max_nfev=300,
     )
 
     if not res.success:
@@ -233,6 +242,7 @@ def _solve_with_dls(theta0_deg, phi0_deg, theta_f_deg, phi_f_deg, dls1, dls2, de
         hold_length_opt,
         dls1,
         dls2,
+        res.x,
     )
 
 
@@ -251,17 +261,41 @@ def solve_curve_hold_curve_with_dls_relax(
     residual_tol=POSITION_TOL,
 ):
     # If the initial DLS does not close the target, keep increasing both values
-    # and keep the best converged candidate found along the sweep.
+    # and keep the best converged candidate found along the sweep. Each solve
+    # is warm-started from the previous one's result instead of restarting
+    # from the geometric guess every time - this is the main cost driver in
+    # the original code, since each least_squares call is itself expensive.
+    theta0 = deg2rad(theta0_deg)
+    phi0 = deg2rad(phi0_deg)
+    theta_f = deg2rad(theta_f_deg)
+    phi_f = deg2rad(phi_f_deg)
+
+    # Trig terms that are constant across the entire sweep - hoisted out of
+    # the residual function, which used to recompute them on every call.
+    trig_consts = (
+        np.cos(theta0), np.sin(theta0) * np.cos(phi0), np.sin(theta0) * np.sin(phi0),
+        np.cos(theta_f), np.sin(theta_f) * np.cos(phi_f), np.sin(theta_f) * np.sin(phi_f),
+    )
+
+    theta_guess, phi_guess = target_direction_guess(delta_tvd, delta_n, delta_e)
+    x0 = np.array([
+        0.5 * (theta_guess + theta_f) % pi,
+        phi_guess % (2 * pi),
+        max(np.hypot(delta_n, delta_e) * 0.3, 25.0),
+    ])
+
     best = None
 
     for i in range(max_iter):
         candidate = _solve_with_dls(
-            theta0_deg,
-            phi0_deg,
-            theta_f_deg,
-            phi_f_deg,
+            theta0,
+            phi0,
+            theta_f,
+            phi_f,
             dls1 + i * step,
             dls2 + i * step,
+            trig_consts,
+            x0,
             delta_tvd,
             delta_n,
             delta_e,
@@ -269,10 +303,13 @@ def solve_curve_hold_curve_with_dls_relax(
         if candidate is None:
             continue
 
-        if best is None or candidate[0] < best[0]:
-            best = candidate
+        error, theta, phi, hold_length, cur_dls1, cur_dls2, x_sol = candidate
+        x0 = x_sol  # warm start the next DLS in the sweep
 
-        if candidate[0] <= residual_tol:
+        if best is None or error < best[0]:
+            best = (error, theta, phi, hold_length, cur_dls1, cur_dls2)
+
+        if error <= residual_tol:
             break
 
     if best is None:
@@ -366,7 +403,7 @@ def _surface_start(anchor):
     }
 
 
-def calculate_optimum_align(params, progress):
+def calculate_optimum_align(params):
     # Main flow:
     # 1. Read target / DLS / project-back requests.
     # 2. Move the target backwards through project-back sections.
@@ -459,62 +496,3 @@ def calculate_optimum_align(params, progress):
 
     return _build_results(last, lengths, inc, azi, section_types, target, include_start=False)
 
-
-def solve_optimum_align(
-    last_data,
-    target,
-    alignment_target=None,
-    *,
-    dogleg1,
-    dogleg2,
-    project_back=None,
-    progress=None,
-):
-    """Adapter for sequential planning.
-
-    For an intermediate target, its arrival tangent is set toward the next
-    target. KOP is intentionally absent: last_data must already be prepared
-    at the physical KOP by the planner.
-    """
-    if alignment_target is not None:
-        delta_tvd = float(alignment_target["tvd"]) - float(target["tvd"])
-        delta_ns = float(alignment_target["ns"]) - float(target["ns"])
-        delta_ew = float(alignment_target["ew"]) - float(target["ew"])
-        horizontal = float(np.hypot(delta_ns, delta_ew))
-        if horizontal < 1e-12 and abs(delta_tvd) < 1e-12:
-            raise ValueError("O alvo seguinte coincide com o alvo atual.")
-        inclination = rad2deg(np.arctan2(horizontal, delta_tvd))
-        azimuth = (
-            normalize_angle_deg(rad2deg(np.arctan2(delta_ew, delta_ns)))
-            if horizontal > 1e-12 else float(target.get("azimuth", last_data["azimuth"]))
-        )
-        if target.get("inclination") is not None and abs(float(target["inclination"]) - inclination) > 0.1:
-            raise ValueError("INC informada conflita com o alinhamento para o próximo alvo.")
-        if target.get("azimuth") is not None and horizontal > 1e-12:
-            azi_error = abs((float(target["azimuth"]) - azimuth + 180.0) % 360.0 - 180.0)
-            if azi_error > 0.1:
-                raise ValueError("AZI informada conflita com o alinhamento para o próximo alvo.")
-    else:
-        if target.get("inclination") is None or target.get("azimuth") is None:
-            raise ValueError(
-                "O último alvo precisa informar INC e AZI finais quando não há próximo alvo."
-            )
-        inclination = float(target["inclination"])
-        azimuth = float(target["azimuth"])
-
-    params = {
-        "last_data": dict(last_data),
-        "plan": {
-            "target": dict(target),
-            "inclination": inclination,
-            "azimuth": azimuth,
-            "dogleg1": float(dogleg1),
-            "dogleg2": float(dogleg2),
-            "project_back": project_back,
-        },
-    }
-    points = calculate_optimum_align(params, progress)
-    result = [dict(point) for point in points]
-    if not result or float(result[0]["depth"]) != float(last_data["depth"]):
-        result.insert(0, dict(last_data))
-    return result

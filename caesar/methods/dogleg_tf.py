@@ -1,191 +1,350 @@
-"""Dogleg Toolface and single-target Curve-Hold trajectory solver."""
-from __future__ import annotations
+import json
 
-from math import atan2, cos, degrees, hypot, pi, radians, sin
 import numpy as np
+from numpy import sin, cos, pi
 from scipy.optimize import least_squares
+from clsTrajectoryCalculation import (
+    WellTrajectory, deg2rad, spatial_angle, gamma_factor, rad2deg,
+    target_reached, normalize_angle_deg, estimated
+)
 
-from caesar.core.trajectory import spatial_angle
-from .base import build_segment
+
+# ============================================================
+# PRECISÃO NUMÉRICA
+# ============================================================
+
+DECIMAL_PLACES = 4
 
 
-def solve_tool_face(last_data: dict, values: dict) -> tuple[float, float]:
-    """Compute final INC/AZI from a supplied toolface, DLS and extension."""
-    required = ("tool_face", "dls", "extension")
-    missing = [key for key in required if key not in values]
-    if missing:
-        raise KeyError(f"values sem campos obrigatórios: {', '.join(missing)}")
-    inc0 = radians(float(last_data["inclination"]))
-    azi0 = radians(float(last_data["azimuth"]))
-    tf = radians(float(values["tool_face"]))
-    dls, extension = float(values["dls"]), float(values["extension"])
-    if extension <= 0 or dls < 0:
-        raise ValueError("Extension deve ser positiva e DLS não pode ser negativo.")
-    beta = radians(dls) * extension / 30.0
-    inc_arg = cos(inc0) * cos(beta) - sin(inc0) * sin(beta) * cos(tf)
-    inc = np.arccos(np.clip(inc_arg, -1.0, 1.0))
-    azi = azi0 + atan2(
-        sin(beta) * sin(tf),
-        sin(inc0) * cos(beta) + cos(inc0) * sin(beta) * cos(tf),
+def round2(value):
+    """Mantém os valores de engenharia com duas casas decimais."""
+
+    return float(np.round(value, DECIMAL_PLACES))
+
+
+def round_dict_values(data, keys):
+    """Cria uma cópia arredondando somente os campos numéricos indicados."""
+    result = dict(data)
+    for key in keys:
+        if key in result and result[key] is not None:
+            result[key] = round2(result[key])
+    return result
+
+# =========================
+# CURVE
+# =========================
+
+
+def solve_curve(last, target):
+
+    theta0 = deg2rad(last["inclination"])
+    phi0 = deg2rad(last["azimuth"])
+
+    dn = round2(target["ns"] - last["ns"])
+    de = round2(target["ew"] - last["ew"])
+    dtvd = round2(target["tvd"] - last["verticalDepth"])
+
+    def residuals(x):
+        theta, phi, arc_length = x
+
+        eps = spatial_angle(theta0, phi0, theta, phi)
+        f = gamma_factor(arc_length, eps)
+
+        tvd = (cos(theta0)+cos(theta))*f
+        north = (sin(theta0)*cos(phi0)+sin(theta)*cos(phi))*f
+        east = (sin(theta0)*sin(phi0)+sin(theta)*sin(phi))*f
+
+        return [
+            tvd-dtvd,
+            north-dn,
+            east-de
+        ]
+
+    bounds = (
+        [0, 0, 0],
+        [2*pi/3, 2*pi, 1e7]
     )
-    return degrees(float(inc)), degrees(azi) % 360.0
 
-
-def calculate_trajectory(params: dict, progress=None) -> list[dict]:
-    """Build a dogleg segment from explicit toolface, DLS and extension."""
-    try:
-        last_data, values = params["last_data"], params["values"]
-    except KeyError as exc:
-        raise KeyError(f"Parâmetro obrigatório ausente: {exc.args[0]}") from exc
-    inc, azi = solve_tool_face(last_data, values)
-    final_md = float(last_data["depth"]) + float(values["extension"])
-    return build_segment(last_data, final_md, inc, azi, "Dogleg Toolface")
-
-
-def _curve_hold_residual(x, inc0, azi0, delta_tvd, delta_ns, delta_ew, dls):
-    """Position residual for one constant-DLS curve followed by a tangent hold."""
-    inc1, azi1, hold_length = x
-    dogleg = spatial_angle(inc0, azi0, inc1, azi1)
-    curve_length = 30.0 * dogleg / radians(dls)
-    gamma = (
-        curve_length / 2.0
-        if abs(dogleg) < 1e-12
-        else curve_length / dogleg * np.tan(dogleg / 2.0)
+    res = least_squares(
+        residuals,
+        x0=estimated(dn, de, dtvd, theta0, phi0),
+        bounds=bounds
     )
-    tvd = gamma * (cos(inc0) + cos(inc1)) + hold_length * cos(inc1)
-    north = (
-        gamma * (sin(inc0) * cos(azi0) + sin(inc1) * cos(azi1))
-        + hold_length * sin(inc1) * cos(azi1)
-    )
-    east = (
-        gamma * (sin(inc0) * sin(azi0) + sin(inc1) * sin(azi1))
-        + hold_length * sin(inc1) * sin(azi1)
-    )
-    return np.array(
-        [tvd - delta_tvd, north - delta_ns, east - delta_ew],
-        dtype=float,
+
+    if not res.success:
+        raise RuntimeError("Solver Curve nÃ£o convergiu")
+
+    theta, phi, length = res.x
+
+    # A partir daqui, os valores que seguem para a trajetória ficam
+    # limitados a duas casas decimais.
+    return (
+        round2(rad2deg(theta)),
+        round2(normalize_angle_deg(rad2deg(phi))),
+        round2(length)
     )
 
 
-def solve_curve_hold(
-    last_data: dict,
-    target: dict,
-    *,
-    dls: float,
-    dls_step: float = 0.1,
-    max_iter: int = 300,
-    position_tolerance: float = 1e-3,
-) -> list[dict]:
-    """Optimize a Curve-Hold path to one target using DLS as the main input.
+# =========================
+# CURVE + HOLD
+# =========================
 
-    The requested DLS is tried first. If it cannot close the target, nearby
-    DLS values are tested in the same outward sweep used by the original
-    COMPASS JavaScript implementation. Curve endpoint INC/AZI and hold length
-    are solved internally.
-    """
-    required_target = ("tvd", "ns", "ew")
-    missing = [key for key in required_target if key not in target]
-    if missing:
-        raise KeyError(f"target sem campos obrigatórios: {', '.join(missing)}")
-    dls = float(dls)
-    if dls <= 0 or dls_step <= 0:
-        raise ValueError("DLS e dls_step devem ser positivos.")
-    if max_iter < 1:
-        raise ValueError("max_iter deve ser maior que zero.")
+def solve_curve_hold(last, dls, target):
 
-    inc0 = radians(float(last_data["inclination"]))
-    azi0 = radians(float(last_data["azimuth"]))
-    delta_tvd = float(target["tvd"]) - float(last_data["verticalDepth"])
-    delta_ns = float(target["ns"]) - float(last_data["ns"])
-    delta_ew = float(target["ew"]) - float(last_data["ew"])
-    horizontal = hypot(delta_ns, delta_ew)
-    if hypot(horizontal, delta_tvd) <= position_tolerance:
-        raise ValueError("O alvo coincide com a posição inicial.")
-    inc_guess = atan2(horizontal, delta_tvd)
-    azi_guess = atan2(delta_ew, delta_ns) % (2.0 * pi)
+    theta0 = deg2rad(last["inclination"])
+    phi0 = deg2rad(last["azimuth"])
 
-    dls_candidates = [dls]
-    for i in range(1, max_iter + 1):
-        dls_candidates.append(dls + i * dls_step)
-        lower = dls - i * dls_step
-        if lower > 0:
-            dls_candidates.append(lower)
+    # Termos que não mudam entre candidatos de DLS nem entre avaliações do
+    # residuo dentro de um mesmo least_squares - calculados uma única vez em
+    # vez de a cada chamada de residuals() (que o solver invoca repetidas
+    # vezes por candidato, para estimar o jacobiano).
+    cos_t0 = cos(theta0)
+    s_t0_c_p0 = sin(theta0) * cos(phi0)
+    s_t0_s_p0 = sin(theta0) * sin(phi0)
 
-    best = None
-    for candidate_dls in dls_candidates:
-        for inc_factor in (1.0, 0.5, 1.5, 0.2):
-            for azi_shift in (0.0, 0.3, -0.3):
-                x0 = [
-                    min(inc_guess * inc_factor, radians(120.0)),
-                    (azi_guess + azi_shift) % (2.0 * pi),
-                    max(horizontal * 0.3, 25.0),
-                ]
-                result = least_squares(
-                    _curve_hold_residual,
-                    x0=x0,
-                    bounds=(
-                        [0.0, 0.0, 1e-7],
-                        [radians(120.0), 2.0 * pi, 1e7],
-                    ),
-                    args=(
-                        inc0, azi0, delta_tvd, delta_ns, delta_ew,
-                        candidate_dls,
-                    ),
-                    method="trf",
-                    ftol=1e-11,
-                    xtol=1e-11,
-                    gtol=1e-11,
-                    max_nfev=1000,
-                )
-                error = float(np.max(np.abs(result.fun)))
-                if best is None or error < best[0]:
-                    best = (error, result.x.copy(), candidate_dls)
-                if result.success and error <= position_tolerance:
-                    break
-            if best is not None and best[0] <= position_tolerance:
-                break
-        if best is not None and best[0] <= position_tolerance:
-            break
+    dn = target["ns"] - last["ns"]
+    de = target["ew"] - last["ew"]
+    dtvd = target["tvd"] - last["verticalDepth"]
 
-    if best is None or best[0] > position_tolerance:
-        error = float("inf") if best is None else best[0]
-        raise RuntimeError(
-            f"Curve-Hold não fechou o alvo; erro máximo: {error:.6g} m."
+    bounds = (
+        [0, 0, 0],
+        [2*pi/3, 2*pi, 1e7]
+    )
+
+    # "estimated" não depende do DLS candidato, então precisa ser calculado
+    # só uma vez, não a cada um dos até ~2000 candidatos testados abaixo.
+    base_x0 = estimated(dn, de, dtvd, theta0, phi0)
+
+    def solve_for_dls(current_dls, x0):
+        if current_dls <= 0:
+            return None, None
+
+        dls_rad = deg2rad(current_dls)
+
+        def residuals(x):
+            theta, phi, hold_length = x
+
+            eps1 = spatial_angle(theta0, phi0, theta, phi)
+            l1 = 30 * eps1 / dls_rad
+            g1 = gamma_factor(l1, eps1)
+
+            cos_t = cos(theta)
+            s_t_c_p = sin(theta) * cos(phi)
+            s_t_s_p = sin(theta) * sin(phi)
+
+            tvd = g1*(cos_t0 + cos_t) \
+                + hold_length*cos_t
+
+            north = g1*(s_t0_c_p0 + s_t_c_p) \
+                + hold_length*s_t_c_p
+
+            east = g1*(s_t0_s_p0 + s_t_s_p) + hold_length*s_t_s_p
+
+            return [
+                tvd-dtvd,
+                north-dn,
+                east-de
+            ]
+
+        res = least_squares(
+            residuals,
+            x0=x0,
+            bounds=bounds
         )
 
-    _, solution, used_dls = best
-    inc1, azi1, hold_length = map(float, solution)
-    dogleg = spatial_angle(inc0, azi0, inc1, azi1)
-    curve_length = 30.0 * dogleg / radians(used_dls)
-    if curve_length <= 1e-8 or hold_length <= 0:
-        raise RuntimeError("Curve-Hold encontrou extensão de curva/hold inválida.")
+        if not res.success:
+            # Solver não convergiu para esse DLS: não usa esse x como warm
+            # start, mantém o guess anterior para o próximo candidato.
+            return None, None
 
-    start_md = float(last_data["depth"])
-    curve = build_segment(
-        last_data,
-        start_md + curve_length,
-        degrees(inc1),
-        degrees(azi1),
-        "Dogleg Toolface Curve",
-    )[-1]
-    hold = build_segment(
-        curve,
-        float(curve["depth"]) + hold_length,
-        degrees(inc1),
-        degrees(azi1),
-        "Dogleg Toolface Hold",
-    )[-1]
-    hold["target"] = str(target.get("name", ""))
-    return [dict(last_data), curve, hold]
+        # Convergiu para *algum* mínimo local - mesmo que fora da tolerância,
+        # é um bom chute inicial para o próximo candidato de DLS (que é só
+        # um pequeno passo adiante/atrás deste).
+        warm_x0 = res.x
+
+        if np.linalg.norm(res.fun) > 1e-3:
+            return None, warm_x0
+
+        theta, phi, hold_len = res.x
+        eps1 = spatial_angle(theta0, phi0, theta, phi)
+        curve_len = 30 * eps1 / dls_rad
+
+        return (theta, phi, curve_len, hold_len), warm_x0
+
+    dls_step = 0.1
+    max_attempts = 1000
+    dls_candidates = [dls]
+
+    for i in range(1, max_attempts + 1):
+        dls_candidates.append(round2(dls + i * dls_step))
+        lower_dls = round2(dls - i * dls_step)
+        if lower_dls > 0:
+            dls_candidates.append(lower_dls)
+
+    solution = None
+    x0 = base_x0
+    for candidate_dls in dls_candidates:
+        result, warm_x0 = solve_for_dls(candidate_dls, x0)
+        if warm_x0 is not None:
+            x0 = warm_x0
+        if result is not None:
+            theta, phi, curve_len, hold_len = result
+            solution = (theta, phi, curve_len, hold_len)
+            break
+
+    if solution is None:
+        raise RuntimeError("Solver Curve-Hold nÃ£o encontrou soluÃ§Ã£o ao iterar o DLS")
+
+    theta, phi, curve_len, hold_len = solution
+
+    return (
+        round2(rad2deg(theta)),
+        round2(normalize_angle_deg(rad2deg(phi))),
+        round2(curve_len),
+        round2(hold_len)
+    )
 
 
-def solve(
-    last_data: dict,
-    target: dict,
-    alignment_target=None,
-    *,
-    dls: float,
-    **kwargs,
-) -> list[dict]:
-    """Multi-target planner adapter for the single-target Curve-Hold solver."""
-    return solve_curve_hold(last_data, target, dls=dls, **kwargs)
+# =========================
+# TOOLFACE
+# =========================
+
+def solve_tool_face(last, values):
+
+    inc0 = deg2rad(last["inclination"])
+    azi0 = deg2rad(last["azimuth"])
+
+    tf = deg2rad(values["tool_face"])
+    dls = deg2rad(values["dls"]) / 30
+    dmd = values["extension"]
+
+    beta = dls * dmd
+
+    inc = np.arccos(
+        cos(inc0)*cos(beta)
+        - sin(inc0)*sin(beta)*cos(tf)
+    )
+
+    azi = azi0 + np.arctan2(
+        sin(beta)*sin(tf),
+        sin(inc0)*cos(beta)
+        + cos(inc0)*sin(beta)*cos(tf)
+    )
+
+    return (
+        round2(rad2deg(inc)),
+        round2(normalize_angle_deg(rad2deg(azi)))
+    )
+
+
+# =========================
+# TRAJETÃ“RIA
+# =========================
+
+def calculate_trajectory(params):
+
+    method = params['method']
+    last_data = params['last_data']
+    target = params['target']
+    values = params['values']
+
+    md0 = last_data['depth']
+    inc0 = last_data['inclination']
+    azi0 = last_data['azimuth']
+
+    increments = []
+    inc_list = [inc0]
+    azi_list = [azi0]
+
+    # -------- MéTODO --------
+
+    if method == 'md':
+
+        theta, phi = solve_tool_face(
+            last_data, values
+        )
+
+        increments.append(values["extension"])
+        inc_list.append(theta)
+        azi_list.append(phi)
+
+        section_type = "DT MD"
+
+    elif method == 'curve':
+
+        theta, phi, length = solve_curve(
+            last_data, target
+        )
+
+        increments.append(length)
+        inc_list.append(theta)
+        azi_list.append(phi)
+
+        section_type = "DT Curve"
+
+    elif method == 'curve-hold':
+
+        theta, phi, curve_len, hold_len = solve_curve_hold(
+            last_data,
+            values['dls'],
+            target
+        )
+
+        increments.extend([curve_len, hold_len])
+        inc_list.extend([theta, theta])
+        azi_list.extend([phi, phi])
+
+        section_type = "DT Curve-Hold"
+
+    else:
+        raise ValueError("MÃ©todo invÃ¡lido")
+
+    # -------- MD absoluto --------
+
+    # Os MDs efetivamente usados na construção da trajetória também ficam
+    # limitados a duas casas decimais.
+    increments = [round2(value) for value in increments]
+    md = np.array([round2(md0 + sum(increments[:i])) for i in range(len(increments) + 1)])
+
+    # -------- TrajetÃ³ria --------
+
+    well = WellTrajectory(md, inc_list, azi_list)
+
+    well.tvd += last_data['verticalDepth']
+    well.north += last_data['ns']
+    well.east += last_data['ew']
+    well.vs += last_data['displacement']
+
+    # -------- Resultados --------
+
+    results = []
+
+    for i in range(len(md)-1):
+
+        point = {
+            "depth": round2(md[i+1]),
+            "extension": round2(increments[i]),
+            "inclination": round2(inc_list[i+1]),
+            "azimuth": round2(azi_list[i+1]),
+            "verticalDepth": round2(well.tvd[i+1]),
+            "ns": round2(well.north[i+1]),
+            "ew": round2(well.east[i+1]),
+            "dls": round2(well.dls[i+1]),
+            "displacement": round2(well.vs[i+1]),
+            "toolface": round2(well.toolface[i+1]),
+            "build": round2(well.build[i+1]),
+            "turn": round2(well.turn[i+1]),
+            "sectionType": section_type,
+            "target": ""
+        }
+
+        if(isinstance(md[i+1], np.int64)):
+            point["depth"] = int(md[i+1])
+
+        # -------- VALIDAÇÃO DE ALVO --------
+        if target_reached(point, target):
+            point["target"] = target.get("name", "")
+
+        results.append(point)
+
+    return results
