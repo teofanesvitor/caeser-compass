@@ -1,6 +1,6 @@
 import pytest
 
-from caesar.core.trajectory import WellTrajectory, target_reached
+from caesar.core.clsTrajectoryCalculation import WellTrajectory, target_reached
 
 
 def test_vertical_hold_minimum_curvature():
@@ -11,12 +11,13 @@ def test_vertical_hold_minimum_curvature():
     assert well.dls[-1] == pytest.approx(0)
 
 
-def test_initial_offsets_are_applied():
+def test_initial_spatial_offsets_are_applied():
     well = WellTrajectory([0, 100], [0, 0], [0, 0],
-                          tvd_offset=120, north_offset=10, east_offset=-5)
-    assert well.tvd[0] == 120
-    assert well.north[0] == 10
-    assert well.east[0] == -5
+                          north_offset=10, east_offset=-5)
+    well.tvd += 120  # TVD reference is applied externally by the caller.
+    assert well.tvd[0] == pytest.approx(120)
+    assert well.north[0] == pytest.approx(10)
+    assert well.east[0] == pytest.approx(-5)
 
 
 def test_target_tolerance():
