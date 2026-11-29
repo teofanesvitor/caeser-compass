@@ -68,3 +68,12 @@ Consulte `examples/multitarget_example.json` para um exemplo de configuração m
 ## Convenções
 
 Azimute em graus: 0° = Norte, sentido horário. Coordenadas: NS positivo para Norte; EW positivo para Leste. MD/TVD/coordenadas em metros; DLS em °/30 m.
+
+
+## Casos de referência e estratégia de testes
+
+`examples/reference_cases.json` cataloga os 13 poços identificados no documento de exemplos. O catálogo preserva as classificações e descrições legíveis, sem inventar coordenadas, contagem de alvos ou métodos quando a tabela rasterizada não permite transcrição confiável.
+
+Os testes rápidos (`pytest -q`) validam a integridade desse catálogo e executam testes unitários/sintéticos dos métodos e do planejador. Eles **não** executam varreduras extensas de parâmetros para cada poço.
+
+Quando os dados numéricos de cada tabela forem transcritos e revisados, os cenários completos devem ser marcados como testes de regressão de referência e executados separadamente, por exemplo com `pytest -m reference`. Assim, a suíte padrão permanece rápida e determinística.
