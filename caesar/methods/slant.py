@@ -4,7 +4,7 @@ import json
 import numpy as np
 from scipy.optimize import brentq, least_squares
 
-from clsTrajectoryCalculation import (
+from caesar.core.clsTrajectoryCalculation import (
     WellTrajectory,
     deg2rad,
     rad2deg,
