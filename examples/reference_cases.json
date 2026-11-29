@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "source": "Exemplos de Trajetória Direcional.docx",
+  "source_note": "O documento apresenta as trajetórias em tabelas rasterizadas. Este catálogo registra somente identificadores e descrições legíveis; coordenadas, contagem nominal de alvos e sequência de métodos não são preenchidas sem leitura confiável da tabela.",
+  "cases": [
+    {
+      "well": "7-MRL-246H-RJS",
+      "classification_code": "H",
+      "trajectory_type": "horizontal simples"
+    },
+    {
+      "well": "7-MRL-245H-RJS",
+      "classification_code": "H",
+      "trajectory_type": "horizontal simples"
+    },
+    {
+      "well": "7-MRL-241D-RJS",
+      "classification_code": "D",
+      "trajectory_type": "piloto + horizontal"
+    },
+    {
+      "well": "7-MRL-242HP-RJS",
+      "classification_code": "HP",
+      "trajectory_type": "piloto + horizontal"
+    },
+    {
+      "well": "7-RO-182D-RJS",
+      "classification_code": "D",
+      "trajectory_type": "Slant"
+    },
+    {
+      "well": "8-MLS-246D-RJS",
+      "classification_code": "D",
+      "trajectory_type": "vertical + Slant"
+    },
+    {
+      "well": "9-MLS-247DP-RJS",
+      "classification_code": "DP",
+      "trajectory_type": "vertical + Slant"
+    },
+    {
+      "well": "7-TVD-13D-RJS",
+      "classification_code": "D",
+      "trajectory_type": "poço em S"
+    },
+    {
+      "well": "7-GLF-31-ESS",
+      "classification_code": null,
+      "trajectory_type": "vertical"
+    },
+    {
+      "well": "7-RO-194H-RJS",
+      "classification_code": "H",
+      "trajectory_type": "horizontal complexo"
+    },
+    {
+      "well": "7-RO-190H-RJS",
+      "classification_code": "H",
+      "trajectory_type": "horizontal complexo"
+    },
+    {
+      "well": "7-GLF-38H-RJS",
+      "classification_code": "H",
+      "trajectory_type": "horizontal complexo"
+    },
+    {
+      "well": "9-RO-196D-RJS",
+      "classification_code": "D",
+      "trajectory_type": "interceptação"
+    }
+  ]
+}
