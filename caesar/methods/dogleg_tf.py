@@ -3,7 +3,7 @@ import json
 import numpy as np
 from numpy import sin, cos, pi
 from scipy.optimize import least_squares
-from clsTrajectoryCalculation import (
+from caesar.core.clsTrajectoryCalculation import (
     WellTrajectory, deg2rad, spatial_angle, gamma_factor, rad2deg,
     target_reached, normalize_angle_deg, estimated
 )
