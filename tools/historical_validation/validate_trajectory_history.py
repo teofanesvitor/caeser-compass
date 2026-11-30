@@ -262,12 +262,6 @@ def validate_well(name, well):
         for i, s in enumerate(stations):
             checks = {}
             for field in COMPARE:
-                # In Optimum Align, DLS1/DLS2 are solver inputs. The exported
-                # station DLS is not an independent solver output to compare
-                # against those inputs; validate it through the reconstructed
-                # trajectory geometry instead of treating it as an input mismatch.
-                if field == "dls" and s["method"] == "OPTIMUM_ALIGN":
-                    continue
                 expected = s[field]
                 if expected is None:
                     continue
