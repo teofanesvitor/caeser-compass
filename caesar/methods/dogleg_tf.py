@@ -14,6 +14,11 @@ from caesar.core.clsTrajectoryCalculation import (
 # ============================================================
 
 DECIMAL_PLACES = 4
+SOLVER_POSITION_TOL = 1e-4  # 0.1 mm
+SOLVER_FTOL = 1e-12
+SOLVER_XTOL = 1e-12
+SOLVER_GTOL = 1e-12
+SOLVER_MAX_NFEV = 3000
 
 
 def round2(value):
@@ -68,11 +73,23 @@ def solve_curve(last, target):
     res = least_squares(
         residuals,
         x0=estimated(dn, de, dtvd, theta0, phi0),
-        bounds=bounds
+        bounds=bounds,
+        ftol=SOLVER_FTOL,
+        xtol=SOLVER_XTOL,
+        gtol=SOLVER_GTOL,
+        max_nfev=SOLVER_MAX_NFEV,
     )
 
     if not res.success:
-        raise RuntimeError("Solver Curve nÃ£o convergiu")
+        raise RuntimeError("Solver Curve não convergiu")
+
+    position_error = float(np.max(np.abs(res.fun)))
+    if position_error > SOLVER_POSITION_TOL:
+        raise RuntimeError(
+            "Solver Curve convergiu numericamente, mas não fechou o alvo: "
+            f"resíduo máximo de {position_error:.6g} m "
+            f"(tolerância {SOLVER_POSITION_TOL:.6g} m)."
+        )
 
     theta, phi, length = res.x
 
@@ -149,7 +166,11 @@ def solve_curve_hold(last, dls, target):
         res = least_squares(
             residuals,
             x0=x0,
-            bounds=bounds
+            bounds=bounds,
+            ftol=SOLVER_FTOL,
+            xtol=SOLVER_XTOL,
+            gtol=SOLVER_GTOL,
+            max_nfev=SOLVER_MAX_NFEV,
         )
 
         if not res.success:
@@ -162,7 +183,8 @@ def solve_curve_hold(last, dls, target):
         # um pequeno passo adiante/atrás deste).
         warm_x0 = res.x
 
-        if np.linalg.norm(res.fun) > 1e-3:
+        position_error = float(np.max(np.abs(res.fun)))
+        if position_error > SOLVER_POSITION_TOL:
             return None, warm_x0
 
         theta, phi, hold_len = res.x
