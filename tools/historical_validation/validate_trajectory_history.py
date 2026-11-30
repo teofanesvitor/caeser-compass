@@ -173,19 +173,45 @@ def target_records(stations):
 
 
 def method_runs(stations):
-    """Group consecutive operational sections and extract visible parameters."""
+    """Group method executions, retaining each execution's physical origin.
+
+    An explicit method label starts a new execution even when its canonical
+    method matches the preceding run. Inherited "(ditto)" rows continue it.
+    """
     runs = []
-    for s in stations:
-        if not s["method"]:
+    for index, station in enumerate(stations):
+        method = station["method"]
+        if not method:
             continue
-        if not runs or runs[-1]["method"] != s["method"]:
-            runs.append({"method": s["method"], "stations": []})
-        runs[-1]["stations"].append(s)
+        explicit_restart = (
+            station["method_status"] == "EXPLICIT"
+            and bool(runs)
+            and runs[-1]["method"] == method
+        )
+        if not runs or runs[-1]["method"] != method or explicit_restart:
+            origin = stations[index - 1] if index > 0 else None
+            runs.append({
+                "method": method,
+                "stations": [],
+                "start_point": (
+                    {
+                        key: origin.get(key)
+                        for key in ("source_row", "md", "tvd", "ns", "ew", "inc", "azi")
+                    } if origin else None
+                ),
+            })
+        runs[-1]["stations"].append(station)
 
     for i, run in enumerate(runs):
         rows = run["stations"]
         run["source_rows"] = [s["source_row"] for s in rows]
         run["targets"] = list(dict.fromkeys(s["target"] for s in rows if s["target"]))
+        target_stations = [s for s in rows if s["target"]]
+        endpoint = target_stations[-1] if target_stations else rows[-1]
+        run["output_point"] = {
+            key: endpoint.get(key)
+            for key in ("source_row", "target", "md", "tvd", "ns", "ew", "inc", "azi")
+        }
         run["parameters"] = {}
         if run["method"] == "SLANT":
             curves = [s for s in rows if s["dls"] is not None and s["dls"] > 0]
@@ -194,12 +220,12 @@ def method_runs(stations):
                 for s in curves
             ]
         elif run["method"] == "OPTIMUM_ALIGN":
-            dls = []
-            for s in rows:
-                if s["dls"] is not None and s["dls"] > 0 and not any(
-                    math.isclose(s["dls"], value, abs_tol=1e-8) for value in dls
-                ):
-                    dls.append(s["dls"])
+            # The source table records the two curve DLS values at separate
+            # curve stations. Equal values are still two independent inputs.
+            dls = [
+                s["dls"] for s in rows
+                if s["dls"] is not None and s["dls"] > 0
+            ]
             run["parameters"]["curve_dls"] = dls
             run["parameters"]["dls_role"] = "solver_input"
             run["parameters"]["two_curve_dls_identified"] = len(dls) >= 2
