@@ -38,3 +38,37 @@ def test_final_target_requires_explicit_orientation():
             start, {"name": "Tfinal", "tvd": 1200, "ns": 100, "ew": 0},
             dogleg1=2, dogleg2=2
         )
+
+
+
+def test_optimum_align_keeps_input_dls_fixed(monkeypatch):
+    calls = []
+
+    def fake_solve(theta0, phi0, theta_f, phi_f, dls1, dls2,
+                   trig_consts, x0, delta_tvd, delta_n, delta_e):
+        calls.append((dls1, dls2))
+        return (1e-7, 40.0, 25.0, 120.0, dls1, dls2, x0)
+
+    monkeypatch.setattr(optimum_align, "_solve_with_dls", fake_solve)
+    monkeypatch.setattr(optimum_align, "arc_lengths", lambda *args: (80.0, 90.0))
+
+    result = optimum_align.solve_curve_hold_curve_with_dls_relax(
+        10.0, 20.0, 30.0, 40.0, 2.5, 3.0, 500.0, 100.0, 50.0
+    )
+
+    assert result[3:] == (2.5, 3.0)
+    assert calls
+    assert all(pair == (2.5, 3.0) for pair in calls)
+
+
+def test_optimum_align_rejects_unclosed_fixed_dls(monkeypatch):
+    def fake_solve(theta0, phi0, theta_f, phi_f, dls1, dls2,
+                   trig_consts, x0, delta_tvd, delta_n, delta_e):
+        return (0.01, 40.0, 25.0, 120.0, dls1, dls2, x0)
+
+    monkeypatch.setattr(optimum_align, "_solve_with_dls", fake_solve)
+
+    with pytest.raises(RuntimeError, match="DLS não foram alterados"):
+        optimum_align.solve_curve_hold_curve_with_dls_relax(
+            10.0, 20.0, 30.0, 40.0, 2.5, 3.0, 500.0, 100.0, 50.0
+        )
