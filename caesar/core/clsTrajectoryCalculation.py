@@ -130,28 +130,11 @@ class WellTrajectory:
 
             tol = 1e-10
 
-            # Tolerância de "trajetória reta" para fins de TOOLFACE.
-            #
-            # A fórmula geral do toolface (abaixo) divide duas grandezas
-            # que tendem a zero quando o dogleg tende a zero (num ~ O(dl²),
-            # den ~ O(dl)), então perto de dl=0 ela é instável e, no
-            # limite, tende a 90° em vez de 0° — mesmo quando o trecho é,
-            # na prática, reto. Isso costuma aparecer quando o solver de
-            # ajuste de alvo (least_squares) converge para uma solução
-            # cujo Inc/Azi ficam quase idênticos aos do ponto anterior,
-            # mas não bit-a-bit iguais (ex.: 78.00°->78.02°), gerando um
-            # dogleg residual da ordem de 1e-4 a 1e-5 rad que é ruído
-            # numérico, não curvatura real.
-            #
-            # Como Inc/Azi de engenharia são arredondados em 2 casas
-            # decimais (DECIMAL_PLACES=2 em dogleg_tf.py), esse ruído
-            # residual do solver fica tipicamente abaixo de ~0.01°-0.02°
-            # (~2e-4 a 4e-4 rad). Usamos 1e-3 rad (~0.057°) como corte:
-            # suficiente para engolir o ruído, e ainda muito menor que
-            # qualquer curva real de interesse (DLS mínimos de projeto
-            # produzem doglegs de vários graus nos comprimentos usados
-            # aqui).
-            straight_tol = 1e-3
+            # Threshold numérico para identificar doglegs indistinguíveis
+            # de uma trajetória reta na precisão de ponto flutuante.
+            # Como INC/AZI são mantidos sem arredondamento, não é necessário
+            # absorver diferenças angulares de engenharia nessa classificação.
+            straight_tol = 1e-8
 
             # ==========================================================
             # TURN
