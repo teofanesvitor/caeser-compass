@@ -100,3 +100,81 @@ def test_hold_integrates_with_multi_target_planner():
     )
     assert result["best"].points[-1]["verticalDepth"] == pytest.approx(1200.0)
     assert result["best"].methods == ("Hold",)
+
+
+
+def test_dogleg_toolface_preserves_full_precision_in_survey_points():
+    start = {
+        "depth": 1000.0,
+        "inclination": 10.123456,
+        "azimuth": 20.654321,
+        "verticalDepth": 900.0,
+        "ns": 100.0,
+        "ew": -50.0,
+        "displacement": 0.0,
+    }
+    extension = 37.123456
+    points = calculate_dogleg_toolface({
+        "method": "md",
+        "last_data": start,
+        "target": {"tvd": -1e6, "ns": -1e6, "ew": -1e6},
+        "values": {
+            "tool_face": 33.333333,
+            "dls": 2.345678,
+            "extension": extension,
+        },
+    })
+    endpoint = points[-1]
+    assert endpoint["depth"] == pytest.approx(start["depth"] + extension, abs=1e-12)
+    assert endpoint["extension"] == pytest.approx(extension, abs=1e-12)
+    assert endpoint["inclination"] != round(endpoint["inclination"], 2)
+    assert endpoint["azimuth"] != round(endpoint["azimuth"], 2)
+
+
+def test_nudge_solver_preserves_dls_and_endpoint_precision():
+    import numpy as np
+
+    from caesar.core.clsTrajectoryCalculation import WellTrajectory
+    from caesar.methods.nudge import solve_align_to_target
+
+    start = {
+        "depth": 1000.0,
+        "inclination": 10.123456,
+        "azimuth": 20.654321,
+        "verticalDepth": 900.0,
+        "ns": 100.0,
+        "ew": -50.0,
+        "displacement": 0.0,
+    }
+    final_inc = 24.567891
+    final_azi = 81.234567
+    dls = 3.123456
+    dogleg = np.degrees(np.arccos(
+        np.clip(
+            np.cos(np.radians(start["inclination"])) * np.cos(np.radians(final_inc))
+            + np.sin(np.radians(start["inclination"])) * np.sin(np.radians(final_inc))
+            * np.cos(np.radians(final_azi - start["azimuth"])),
+            -1.0, 1.0,
+        )
+    ))
+    curve_md = dogleg * 30.0 / dls
+    survey = WellTrajectory(
+        [0.0, curve_md, curve_md + 150.0],
+        [start["inclination"], final_inc, final_inc],
+        [start["azimuth"], final_azi, final_azi],
+    )
+    target = {
+        "tvd": start["verticalDepth"] + float(survey.tvd[-1]),
+        "ns": start["ns"] + float(survey.north[-1]),
+        "ew": start["ew"] + float(survey.east[-1]),
+        "name": "T1",
+    }
+
+    result = solve_align_to_target(
+        start, target, {"final_inc": final_inc, "dls": dls}
+    )
+
+    assert result["success"]
+    assert result["dls"] == pytest.approx(dls, abs=1e-12)
+    assert result["final_md"] == pytest.approx(start["depth"] + curve_md, abs=1e-3)
+    assert result["final_azi"] == pytest.approx(final_azi, abs=1e-3)
