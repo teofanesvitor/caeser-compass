@@ -225,7 +225,6 @@ def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, d
         ftol=1e-12,
         xtol=1e-12,
         gtol=1e-12,
-        x_scale="jac",
         max_nfev=3000,
     )
 
