@@ -211,9 +211,7 @@ def _curve_hold_curve_residuals(
 
 
 def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, delta_tvd, delta_n, delta_e):
-    # Solve one curve-hold-curve candidate with a fixed DLS pair, warm-started
-    # from the previous candidate's solution (consecutive DLS values in the
-    # sweep are close, so their optimal solutions are close too).
+    # Solve one curve-hold-curve candidate for the current DLS pair.
     dls1_rad = deg2rad(dls1)
     dls2_rad = deg2rad(dls2)
 
@@ -248,26 +246,15 @@ def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, d
 
 
 def solve_curve_hold_curve_with_dls_relax(
-    theta0_deg,
-    phi0_deg,
-    theta_f_deg,
-    phi_f_deg,
-    dls1,
-    dls2,
-    delta_tvd,
-    delta_n,
-    delta_e,
-    step=None,
-    max_iter=None,
+    theta0_deg, phi0_deg, theta_f_deg, phi_f_deg, dls1, dls2,
+    delta_tvd, delta_n, delta_e, step=0.1, max_iter=200,
     residual_tol=POSITION_TOL,
 ):
-    """Solve CHC using the two supplied DLS values as fixed inputs.
+    """Solve CHC, progressively increasing both DLS inputs if needed.
 
-    The historical implementation relaxed/increased DLS until the target
-    closed. That changes user inputs and can produce a geometrically plausible
-    but operationally different plan. This version searches multiple initial
-    guesses while keeping both DLS values invariant, then selects the
-    minimum-length solution that satisfies the positional residual.
+    Each attempt uses one initial geometric guess. If it does not close
+    the target, the next attempt increases both DLS values by step and
+    reuses the previous numerical solution as its initial guess.
     """
     if dls1 is None or dls2 is None or dls1 <= 0 or dls2 <= 0:
         raise ValueError("DLS1 e DLS2 devem ser positivos e informados")
@@ -276,58 +263,40 @@ def solve_curve_hold_curve_with_dls_relax(
     phi0 = deg2rad(phi0_deg)
     theta_f = deg2rad(theta_f_deg)
     phi_f = deg2rad(phi_f_deg)
-
     trig_consts = (
         np.cos(theta0), np.sin(theta0) * np.cos(phi0), np.sin(theta0) * np.sin(phi0),
         np.cos(theta_f), np.sin(theta_f) * np.cos(phi_f), np.sin(theta_f) * np.sin(phi_f),
     )
 
     theta_guess, phi_guess = target_direction_guess(delta_tvd, delta_n, delta_e)
-    base_hold = max(float(np.hypot(delta_n, delta_e)) * 0.3, 25.0)
-    seeds = [
-        np.array([np.clip(0.5 * (theta_guess + theta_f), 1e-6, pi - 1e-6),
-                  phi_guess % (2 * pi), base_hold]),
-        np.array([np.clip(theta_guess, 1e-6, pi - 1e-6),
-                  phi_f % (2 * pi), base_hold]),
-        np.array([np.clip(theta_f, 1e-6, pi - 1e-6),
-                  phi_guess % (2 * pi), base_hold]),
-        np.array([np.clip(0.5 * (theta0 + theta_f), 1e-6, pi - 1e-6),
-                  phi0 % (2 * pi), base_hold]),
-        np.array([np.clip(0.5 * (theta_guess + theta_f), 1e-6, pi - 1e-6),
-                  (phi_guess + pi) % (2 * pi), max(base_hold * 0.5, 25.0)]),
-        np.array([np.clip(0.5 * (theta_guess + theta_f), 1e-6, pi - 1e-6),
-                  (phi_guess + pi / 2) % (2 * pi), max(base_hold * 1.5, 25.0)]),
-    ]
-
-    valid = []
+    x0 = np.array([
+        0.5 * (theta_guess + theta_f) % pi,
+        phi_guess % (2 * pi),
+        max(np.hypot(delta_n, delta_e) * 0.3, 25.0),
+    ])
     best_error = float("inf")
-    for x0 in seeds:
+
+    for i in range(max_iter):
+        current_dls1 = dls1 + i * step
+        current_dls2 = dls2 + i * step
         candidate = _solve_with_dls(
-            theta0, phi0, theta_f, phi_f, dls1, dls2,
+            theta0, phi0, theta_f, phi_f, current_dls1, current_dls2,
             trig_consts, x0, delta_tvd, delta_n, delta_e,
         )
         if candidate is None:
             continue
 
-        error, theta, phi, hold_length, _, _, _ = candidate
+        error, theta, phi, hold_length, _, _, x_sol = candidate
         best_error = min(best_error, error)
+        x0 = x_sol
         if error <= residual_tol:
-            l1, l2 = arc_lengths(
-                theta0_deg, phi0_deg, theta, phi,
-                theta_f_deg, phi_f_deg, dls1, dls2,
-            )
-            valid.append((l1 + hold_length + l2, theta, phi, hold_length))
+            return theta, phi, hold_length, current_dls1, current_dls2
 
-    if not valid:
-        raise RuntimeError(
-            "Optimum Align não encontrou solução com os DLS de entrada fixos "
-            f"({dls1:.6g}, {dls2:.6g}). Melhor resíduo: {best_error:.6g} m; "
-            f"tolerância: {residual_tol:.6g} m. Os DLS não foram alterados."
-        )
-
-    _, theta, phi, hold_length = min(valid, key=lambda item: item[0])
-    return theta, phi, hold_length, float(dls1), float(dls2)
-
+    raise RuntimeError(
+        "Optimum Align não encontrou solução dentro da tolerância "
+        f"de {residual_tol:.6g} m após {max_iter} tentativas. "
+        f"Melhor resíduo: {best_error:.6g} m."
+    )
 
 def arc_lengths(theta0_deg, phi0_deg, theta_deg, phi_deg, theta_f_deg, phi_f_deg, dls1, dls2):
     theta0 = deg2rad(theta0_deg)
