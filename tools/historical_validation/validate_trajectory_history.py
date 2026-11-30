@@ -38,18 +38,18 @@ NUMERIC = {
 }
 COMPARE = ("md", "inc", "azi", "tvd", "ns", "ew", "vsec", "dls", "tface", "build", "turn")
 ALIASES = {
-    "tie line": "TIE_LINE",
+    "tie line": "INITIAL_TIE_LINE",
     "inc azi md": "INC_AZI_MD",
     "opt al dls": "OPTIMUM_ALIGN",
     "opt aln": "OPTIMUM_ALIGN",
     "dt5 ch tang": "DOGLEG_TOOLFACE",
     "dt6 curve": "DOGLEG_CURVE",
     "slant": "SLANT",
-    "straight tvd": "STRAIGHT_TVD",
-    "straightvsec": "STRAIGHT_VSEC",
-    "straight md": "STRAIGHT_MD",
-    "back to tvd": "BACK_TO_TVD",
-    "back to cl": "BACK_TO_CL",
+    "straight tvd": "HOLD_TVD",
+    "straightvsec": "HOLD_VSEC",
+    "straight md": "HOLD_MD",
+    "back to tvd": "PROJECT_BACK_TVD",
+    "back to cl": "PROJECT_BACK_CL",
     "back to extension": "BACK_TO_EXTENSION",
     "back to inc": "BACK_TO_INC",
     "back to inc azi": "BACK_TO_INC_AZI",
@@ -130,10 +130,68 @@ def compare(expected, actual, field):
             "tolerance": TOLERANCES[field], "pass": error <= TOLERANCES[field]}
 
 
+
+def target_records(stations):
+    """Return each distinct named target and the stations where it is referenced."""
+    targets = OrderedDict()
+    for s in stations:
+        name = s["target"]
+        if not name:
+            continue
+        record = targets.setdefault(name, {"name": name, "stations": []})
+        record["stations"].append({
+            "line": s["linha"], "source_row": s["source_row"],
+            "md": s["md"], "tvd": s["tvd"], "ns": s["ns"], "ew": s["ew"],
+            "inc": s["inc"], "azi": s["azi"],
+        })
+    return list(targets.values())
+
+
+def method_runs(stations):
+    """Group consecutive operational sections and extract visible parameters."""
+    runs = []
+    for s in stations:
+        if not s["method"]:
+            continue
+        if not runs or runs[-1]["method"] != s["method"]:
+            runs.append({"method": s["method"], "stations": []})
+        runs[-1]["stations"].append(s)
+
+    for i, run in enumerate(runs):
+        rows = run["stations"]
+        run["source_rows"] = [s["source_row"] for s in rows]
+        run["targets"] = list(dict.fromkeys(s["target"] for s in rows if s["target"]))
+        run["parameters"] = {}
+        if run["method"] == "SLANT":
+            curves = [s for s in rows if s["dls"] is not None and s["dls"] > 0]
+            run["parameters"]["inc_dls"] = [
+                {"inc": s["inc"], "dls": s["dls"], "source_row": s["source_row"]}
+                for s in curves
+            ]
+        elif run["method"] == "OPTIMUM_ALIGN":
+            dls = []
+            for s in rows:
+                if s["dls"] is not None and s["dls"] > 0 and not any(
+                    math.isclose(s["dls"], value, abs_tol=1e-8) for value in dls
+                ):
+                    dls.append(s["dls"])
+            run["parameters"]["curve_dls"] = dls
+            run["parameters"]["two_curve_dls_identified"] = len(dls) >= 2
+        elif run["method"] in {"PROJECT_BACK_TVD", "PROJECT_BACK_CL"}:
+            prior = [r for r in runs[:i] if r["method"] == "OPTIMUM_ALIGN"]
+            run["linked_to"] = "OPTIMUM_ALIGN" if prior else "UNRESOLVED_OPTIMUM_ALIGN"
+        elif run["method"] == "INITIAL_TIE_LINE":
+            run["role"] = "initial_line_only"
+        elif run["method"] in {"HOLD_MD", "HOLD_TVD", "HOLD_VSEC"}:
+            run["solver_family"] = "HOLD"
+    return runs
+
+
 def validate_well(name, well):
     stations = well["stations"]
     result = {"well": name, "type": well["type"], "station_count": len(stations),
               "target_names": list(dict.fromkeys(s["target"] for s in stations if s["target"])),
+              "targets": target_records(stations), "method_runs": method_runs(stations),
               "method_sequence": [], "survey_status": "NOT_RUN", "solver_replay": "NOT_RECONSTRUCTABLE",
               "issues": [], "station_results": []}
     if len(stations) < 2:
