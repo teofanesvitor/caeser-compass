@@ -45,9 +45,9 @@ def solve_curve(last, target):
     theta0 = deg2rad(last["inclination"])
     phi0 = deg2rad(last["azimuth"])
 
-    dn = round2(target["ns"] - last["ns"])
-    de = round2(target["ew"] - last["ew"])
-    dtvd = round2(target["tvd"] - last["verticalDepth"])
+    dn = target["ns"] - last["ns"]
+    de = target["ew"] - last["ew"]
+    dtvd = target["tvd"] - last["verticalDepth"]
 
     def residuals(x):
         theta, phi, arc_length = x
@@ -95,10 +95,11 @@ def solve_curve(last, target):
 
     # A partir daqui, os valores que seguem para a trajetória ficam
     # limitados a duas casas decimais.
+    # Preserve full solver precision for the trajectory reconstruction.
     return (
-        round2(rad2deg(theta)),
-        round2(normalize_angle_deg(rad2deg(phi))),
-        round2(length)
+        float(rad2deg(theta)),
+        float(normalize_angle_deg(rad2deg(phi))),
+        float(length)
     )
 
 
@@ -219,11 +220,12 @@ def solve_curve_hold(last, dls, target):
 
     theta, phi, curve_len, hold_len = solution
 
+    # Preserve full solver precision for the trajectory reconstruction.
     return (
-        round2(rad2deg(theta)),
-        round2(normalize_angle_deg(rad2deg(phi))),
-        round2(curve_len),
-        round2(hold_len)
+        float(rad2deg(theta)),
+        float(normalize_angle_deg(rad2deg(phi))),
+        float(curve_len),
+        float(hold_len)
     )
 
 
@@ -323,10 +325,9 @@ def calculate_trajectory(params):
 
     # -------- MD absoluto --------
 
-    # Os MDs efetivamente usados na construção da trajetória também ficam
-    # limitados a duas casas decimais.
-    increments = [round2(value) for value in increments]
-    md = np.array([round2(md0 + sum(increments[:i])) for i in range(len(increments) + 1)])
+    # Keep full precision during geometry construction. Rounding is applied
+    # only when serializing the resulting survey points.
+    md = np.array([md0 + sum(increments[:i]) for i in range(len(increments) + 1)])
 
     # -------- TrajetÃ³ria --------
 
