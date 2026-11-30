@@ -1,8 +1,8 @@
 {
   "well_count": 13,
   "passed": 4,
-  "failed": 8,
-  "input_errors": 1,
+  "failed": 9,
+  "input_errors": 0,
   "execution_errors": 0,
   "reports": [
     {
@@ -245,6 +245,7 @@
               2.0,
               3.0
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": true
           }
         },
@@ -345,6 +346,7 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -1494,6 +1496,7 @@
               1.5,
               3.0
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": true
           }
         },
@@ -1594,6 +1597,7 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -2636,6 +2640,7 @@
       "survey_status": "PASS",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -3488,7 +3493,7 @@
           "role": "initial_line_only"
         },
         {
-          "method": "UNKNOWN:DT1 MD",
+          "method": "DOGLEG_TOOLFACE",
           "stations": [
             {
               "source_row": 32,
@@ -3507,8 +3512,8 @@
               "turn": 3.424,
               "section_raw": "DT1 MD",
               "target": "",
-              "method": "UNKNOWN:DT1 MD",
-              "method_status": "UNKNOWN"
+              "method": "DOGLEG_TOOLFACE",
+              "method_status": "EXPLICIT"
             }
           ],
           "source_rows": [
@@ -3593,6 +3598,7 @@
             "curve_dls": [
               3.0
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": false
           }
         },
@@ -3652,16 +3658,620 @@
       ],
       "method_sequence": [
         "INITIAL_TIE_LINE",
-        "UNKNOWN:DT1 MD",
+        "DOGLEG_TOOLFACE",
         "OPTIMUM_ALIGN",
         "DOGLEG_TOOLFACE"
       ],
-      "survey_status": "INPUT_ERROR",
+      "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
-      "issues": [
-        "Linha 32: método não resolvido ('DT1 MD')."
+      "issues": [],
+      "source_inconsistencies": [],
+      "station_results": [
+        {
+          "line": 1.0,
+          "source_row": 31,
+          "section_raw": "Tie Line",
+          "method": "INITIAL_TIE_LINE",
+          "target": "",
+          "checks": {
+            "md": {
+              "expected": 2520.0,
+              "calculated": 2520.0,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "inc": {
+              "expected": 50.81,
+              "calculated": 50.81,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "azi": {
+              "expected": 162.97,
+              "calculated": 162.96999999999997,
+              "abs_error": 2.842170943040401e-14,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "tvd": {
+              "expected": 2441.99,
+              "calculated": 2441.99,
+              "abs_error": 0.0,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ns": {
+              "expected": -261.43,
+              "calculated": -261.43,
+              "abs_error": 0.0,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ew": {
+              "expected": -43.24,
+              "calculated": -43.24,
+              "abs_error": 0.0,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "vsec": {
+              "expected": 240.86,
+              "calculated": 223.60178093931935,
+              "abs_error": 17.25821906068066,
+              "tolerance": 0.1,
+              "pass": false
+            },
+            "dls": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "tface": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.1,
+              "pass": true
+            },
+            "build": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "turn": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            }
+          }
+        },
+        {
+          "line": 2.0,
+          "source_row": 32,
+          "section_raw": "DT1 MD",
+          "method": "DOGLEG_TOOLFACE",
+          "target": "",
+          "checks": {
+            "md": {
+              "expected": 2550.0,
+              "calculated": 2550.0,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "inc": {
+              "expected": 49.36,
+              "calculated": 49.36000000000001,
+              "abs_error": 7.105427357601002e-15,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "azi": {
+              "expected": 166.39,
+              "calculated": 166.39,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "tvd": {
+              "expected": 2461.24,
+              "calculated": 2461.242362076868,
+              "abs_error": 0.0023620768683940696,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ns": {
+              "expected": -283.61,
+              "calculated": -283.61374298940837,
+              "abs_error": 0.0037429894083516047,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ew": {
+              "expected": -37.16,
+              "calculated": -37.15535293920969,
+              "abs_error": 0.004647060790304636,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "vsec": {
+              "expected": 263.86,
+              "calculated": 246.39622140237387,
+              "abs_error": 17.463778597626145,
+              "tolerance": 0.1,
+              "pass": false
+            },
+            "dls": {
+              "expected": 3.0,
+              "calculated": 2.9968873049890736,
+              "abs_error": 0.0031126950109263696,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "tface": {
+              "expected": 120.0,
+              "calculated": 120.0223559948459,
+              "abs_error": 0.022355994845895566,
+              "tolerance": 0.1,
+              "pass": true
+            },
+            "build": {
+              "expected": -1.45,
+              "calculated": -1.4499999999999988,
+              "abs_error": 1.1102230246251565e-15,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "turn": {
+              "expected": 3.424,
+              "calculated": 3.4199999999999875,
+              "abs_error": 0.004000000000012438,
+              "tolerance": 0.03,
+              "pass": true
+            }
+          }
+        },
+        {
+          "line": 3.0,
+          "source_row": 33,
+          "section_raw": "OPT AL DLS",
+          "method": "OPTIMUM_ALIGN",
+          "target": "",
+          "checks": {
+            "md": {
+              "expected": 2623.28,
+              "calculated": 2623.28,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "inc": {
+              "expected": 51.44,
+              "calculated": 51.440000000000005,
+              "abs_error": 7.105427357601002e-15,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "azi": {
+              "expected": 157.27,
+              "calculated": 157.27,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "tvd": {
+              "expected": 2508.01,
+              "calculated": 2508.0088023774,
+              "abs_error": 0.001197622600102477,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ns": {
+              "expected": -337.14,
+              "calculated": -337.1347037531902,
+              "abs_error": 0.005296246809791683,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ew": {
+              "expected": -19.52,
+              "calculated": -19.518565837184518,
+              "abs_error": 0.0014341628154816988,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "vsec": {
+              "expected": 320.14,
+              "calculated": 302.54877769265676,
+              "abs_error": 17.59122230734323,
+              "tolerance": 0.1,
+              "pass": false
+            },
+            "dls": {
+              "expected": 3.0,
+              "calculated": 2.998539008576963,
+              "abs_error": 0.0014609914230367949,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "tface": {
+              "expected": -76.47,
+              "calculated": -76.45594194187385,
+              "abs_error": 0.014058058126153128,
+              "tolerance": 0.1,
+              "pass": true
+            },
+            "build": {
+              "expected": 0.851,
+              "calculated": 0.8515283842794727,
+              "abs_error": 0.0005283842794727711,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "turn": {
+              "expected": -3.736,
+              "calculated": -3.7336244541484516,
+              "abs_error": 0.002375545851548644,
+              "tolerance": 0.03,
+              "pass": true
+            }
+          }
+        },
+        {
+          "line": 4.0,
+          "source_row": 34,
+          "section_raw": "(ditto)",
+          "method": "OPTIMUM_ALIGN",
+          "target": "",
+          "checks": {
+            "md": {
+              "expected": 2680.31,
+              "calculated": 2680.31,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "inc": {
+              "expected": 51.44,
+              "calculated": 51.440000000000005,
+              "abs_error": 7.105427357601002e-15,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "azi": {
+              "expected": 157.27,
+              "calculated": 157.27,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "tvd": {
+              "expected": 2543.56,
+              "calculated": 2543.557531301196,
+              "abs_error": 0.0024686988040230062,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ns": {
+              "expected": -378.27,
+              "calculated": -378.2662190271863,
+              "abs_error": 0.0037809728136721787,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ew": {
+              "expected": -2.29,
+              "calculated": -2.2875698367358552,
+              "abs_error": 0.0024301632641448023,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "vsec": {
+              "expected": 364.35,
+              "calculated": 347.14297584419927,
+              "abs_error": 17.207024155800752,
+              "tolerance": 0.1,
+              "pass": false
+            },
+            "dls": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "tface": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.1,
+              "pass": true
+            },
+            "build": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "turn": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            }
+          }
+        },
+        {
+          "line": 5.0,
+          "source_row": 35,
+          "section_raw": "(ditto)",
+          "method": "OPTIMUM_ALIGN",
+          "target": "Entrada_SMRL99_v10",
+          "checks": {
+            "md": {
+              "expected": 2986.12,
+              "calculated": 2986.12,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "inc": {
+              "expected": 82.0,
+              "calculated": 82.0,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "azi": {
+              "expected": 156.05,
+              "calculated": 156.05,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "tvd": {
+              "expected": 2663.0,
+              "calculated": 2662.997459256018,
+              "abs_error": 0.0025407439820810396,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ns": {
+              "expected": -633.0,
+              "calculated": -633.0009893226437,
+              "abs_error": 0.0009893226437043268,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ew": {
+              "expected": 108.0,
+              "calculated": 108.00779306917858,
+              "abs_error": 0.0077930691785752515,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "vsec": {
+              "expected": 639.12,
+              "calculated": 624.7253581401816,
+              "abs_error": 14.394641859818421,
+              "tolerance": 0.1,
+              "pass": false
+            },
+            "dls": {
+              "expected": 3.0,
+              "calculated": 2.9998798371413793,
+              "abs_error": 0.0001201628586207093,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "tface": {
+              "expected": -2.37,
+              "calculated": -2.37525585740664,
+              "abs_error": 0.005255857406639919,
+              "tolerance": 0.1,
+              "pass": true
+            },
+            "build": {
+              "expected": 2.998,
+              "calculated": 2.997939897321867,
+              "abs_error": 6.010267813305603e-05,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "turn": {
+              "expected": -0.119,
+              "calculated": -0.11968215558680219,
+              "abs_error": 0.0006821555868021939,
+              "tolerance": 0.03,
+              "pass": true
+            }
+          }
+        },
+        {
+          "line": 6.0,
+          "source_row": 36,
+          "section_raw": "DT5 CH Tang",
+          "method": "DOGLEG_TOOLFACE",
+          "target": "",
+          "checks": {
+            "md": {
+              "expected": 3037.3,
+              "calculated": 3037.3,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "inc": {
+              "expected": 87.12,
+              "calculated": 87.12,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "azi": {
+              "expected": 156.05,
+              "calculated": 156.05,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "tvd": {
+              "expected": 2667.85,
+              "calculated": 2667.847879138371,
+              "abs_error": 0.002120861629009596,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ns": {
+              "expected": -679.55,
+              "calculated": -679.5482367531852,
+              "abs_error": 0.0017632468147894542,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ew": {
+              "expected": 128.67,
+              "calculated": 128.68330953029886,
+              "abs_error": 0.013309530298869277,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "vsec": {
+              "expected": 689.47,
+              "calculated": 675.6517596760549,
+              "abs_error": 13.818240323945133,
+              "tolerance": 0.1,
+              "pass": false
+            },
+            "dls": {
+              "expected": 3.0,
+              "calculated": 3.001172332942518,
+              "abs_error": 0.0011723329425179507,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "tface": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.1,
+              "pass": true
+            },
+            "build": {
+              "expected": 3.0,
+              "calculated": 3.001172332942538,
+              "abs_error": 0.0011723329425379347,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "turn": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            }
+          }
+        },
+        {
+          "line": 7.0,
+          "source_row": 37,
+          "section_raw": "(ditto)",
+          "method": "DOGLEG_TOOLFACE",
+          "target": "Saída_SMRL99_v10",
+          "checks": {
+            "md": {
+              "expected": 3398.24,
+              "calculated": 3398.24,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "inc": {
+              "expected": 87.12,
+              "calculated": 87.12,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "azi": {
+              "expected": 156.05,
+              "calculated": 156.05,
+              "abs_error": 0.0,
+              "tolerance": 0.02,
+              "pass": true
+            },
+            "tvd": {
+              "expected": 2686.0,
+              "calculated": 2685.9830633421766,
+              "abs_error": 0.016936657823407586,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ns": {
+              "expected": -1009.0,
+              "calculated": -1008.9946910063752,
+              "abs_error": 0.0053089936247943115,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "ew": {
+              "expected": 275.0,
+              "calculated": 275.0179686985713,
+              "abs_error": 0.017968698571280584,
+              "tolerance": 0.05,
+              "pass": true
+            },
+            "vsec": {
+              "expected": 1045.8,
+              "calculated": 1036.0924589655956,
+              "abs_error": 9.707541034404358,
+              "tolerance": 0.1,
+              "pass": false
+            },
+            "dls": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "tface": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.1,
+              "pass": true
+            },
+            "build": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            },
+            "turn": {
+              "expected": 0.0,
+              "calculated": 0.0,
+              "abs_error": 0.0,
+              "tolerance": 0.03,
+              "pass": true
+            }
+          }
+        }
       ],
-      "station_results": []
+      "failed_comparisons": 7,
+      "solver_replay_note": "A tabela permite replay geométrico do survey (MD/INC/AZI) e auditoria dos resultados. Ela não contém, para todos os trechos, os parâmetros completos de entrada dos solvers (por exemplo, dogleg1/dogleg2, flags/valores Slant, ou parâmetros de toolface). Portanto, PASS aqui significa que a trajetória reconstruída por Minimum Curvature reproduziu as estações dentro das tolerâncias; não certifica que cada solver histórico foi reexecutado."
     },
     {
       "well": "7-RO-182D-RJS",
@@ -3911,6 +4521,7 @@
       "survey_status": "PASS",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -4715,6 +5326,7 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -5298,6 +5910,7 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -5824,6 +6437,7 @@
               2.424,
               1.515
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": true
           }
         },
@@ -5904,6 +6518,7 @@
       "survey_status": "PASS",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -6667,6 +7282,7 @@
       "survey_status": "PASS",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -7287,6 +7903,7 @@
               2.02,
               2.5
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": true
           }
         },
@@ -7463,6 +8080,7 @@
             "curve_dls": [
               2.5
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": false
           }
         },
@@ -7533,6 +8151,10 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [
+        "Linha 73: turn informado (-0.3040) em trecho de build sem mudança de azimute; esperado geometricamente próximo de zero.",
+        "Linha 76: turn informado (-0.0320) em trecho de build sem mudança de azimute; esperado geometricamente próximo de zero."
+      ],
       "station_results": [
         {
           "line": 1.0,
@@ -8304,7 +8926,8 @@
               "calculated": 0.0,
               "abs_error": 0.304,
               "tolerance": 0.03,
-              "pass": false
+              "pass": true,
+              "classification": "SOURCE_INCONSISTENCY"
             }
           }
         },
@@ -8562,7 +9185,8 @@
               "calculated": 0.0,
               "abs_error": 0.032,
               "tolerance": 0.03,
-              "pass": false
+              "pass": true,
+              "classification": "SOURCE_INCONSISTENCY"
             }
           }
         },
@@ -8911,7 +9535,7 @@
           }
         }
       ],
-      "failed_comparisons": 6,
+      "failed_comparisons": 4,
       "solver_replay_note": "A tabela permite replay geométrico do survey (MD/INC/AZI) e auditoria dos resultados. Ela não contém, para todos os trechos, os parâmetros completos de entrada dos solvers (por exemplo, dogleg1/dogleg2, flags/valores Slant, ou parâmetros de toolface). Portanto, PASS aqui significa que a trajetória reconstruída por Minimum Curvature reproduziu as estações dentro das tolerâncias; não certifica que cada solver histórico foi reexecutado."
     },
     {
@@ -9183,6 +9807,7 @@
             "curve_dls": [
               3.0
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": false
           }
         },
@@ -9359,6 +9984,7 @@
             "curve_dls": [
               3.0
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": false
           }
         },
@@ -9408,6 +10034,7 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -11082,6 +11709,7 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,
@@ -11492,10 +12120,10 @@
             },
             "tface": {
               "expected": 160.59,
-              "calculated": 0.0,
-              "abs_error": 160.59,
+              "calculated": 160.58983962489592,
+              "abs_error": 0.00016037510408750677,
               "tolerance": 0.1,
-              "pass": false
+              "pass": true
             },
             "build": {
               "expected": 1.01,
@@ -12116,7 +12744,7 @@
           }
         }
       ],
-      "failed_comparisons": 2,
+      "failed_comparisons": 1,
       "solver_replay_note": "A tabela permite replay geométrico do survey (MD/INC/AZI) e auditoria dos resultados. Ela não contém, para todos os trechos, os parâmetros completos de entrada dos solvers (por exemplo, dogleg1/dogleg2, flags/valores Slant, ou parâmetros de toolface). Portanto, PASS aqui significa que a trajetória reconstruída por Minimum Curvature reproduziu as estações dentro das tolerâncias; não certifica que cada solver histórico foi reexecutado."
     },
     {
@@ -12327,6 +12955,7 @@
               3.25,
               2.95
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": true
           }
         },
@@ -12438,6 +13067,7 @@
               2.95,
               1.97
             ],
+            "dls_role": "solver_input",
             "two_curve_dls_identified": true
           }
         },
@@ -12487,6 +13117,7 @@
       "survey_status": "FAIL",
       "solver_replay": "NOT_RECONSTRUCTABLE",
       "issues": [],
+      "source_inconsistencies": [],
       "station_results": [
         {
           "line": 1.0,

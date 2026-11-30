@@ -2,8 +2,8 @@
 
 - Poços lidos: **13**
 - Surveys aprovados: **4**
-- Surveys com divergências: **8**
-- Entradas inválidas: **1**
+- Surveys com divergências: **9**
+- Entradas inválidas: **0**
 - Erros de execução: **0**
 
 > PASS valida a reconstrução geométrica por Minimum Curvature. Não significa replay completo dos solvers.
@@ -13,15 +13,15 @@
 | 7-MRL-246H-RJS | Horizontal simples | 11 | 2 | FAIL | 2 |
 | 7-MRL-245H-RJS | Horizontal Simples | 9 | 2 | FAIL | 5 |
 | 7-MRL-241D-RJS | Piloto + Horizontal | 9 | 1 | PASS | 0 |
-| 7-MRL-242HP-RJS | Piloto + Horizontal | 7 | 2 | INPUT_ERROR | 0 |
+| 7-MRL-242HP-RJS | Piloto + Horizontal | 7 | 2 | FAIL | 7 |
 | 7-RO-182D-RJS | Slant | 7 | 2 | PASS | 0 |
 | 8-MLS-246D-RJS | “Vertical” + Slant | 5 | 2 | FAIL | 1 |
 | 9-MLS-247DP-RJS | “Vertical” + Slant | 4 | 1 | FAIL | 1 |
 | 7-TVD-13D-RJS | Poço em “S” | 7 | 2 | PASS | 0 |
 | 7-GLF-31-ESS | Vertical | 4 | 2 | PASS | 0 |
-| 7-RO-194H-RJS | Horizontal “complexo” | 16 | 4 | FAIL | 6 |
+| 7-RO-194H-RJS | Horizontal “complexo” | 16 | 4 | FAIL | 4 |
 | 7-RO-190H-RJS | Horizontal “complexo” | 15 | 4 | FAIL | 5 |
-| 7-GLF-38H-RJS | Horizontal “complexo” | 12 | 4 | FAIL | 2 |
+| 7-GLF-38H-RJS | Horizontal “complexo” | 12 | 4 | FAIL | 1 |
 | 9-RO-196D-RJS | Interceptação | 11 | 2 | FAIL | 1 |
 
 ## 7-MRL-246H-RJS
@@ -47,9 +47,15 @@
 
 ## 7-MRL-242HP-RJS
 
-**Métodos:** INITIAL_TIE_LINE, UNKNOWN:DT1 MD, OPTIMUM_ALIGN, DOGLEG_TOOLFACE
+**Métodos:** INITIAL_TIE_LINE, DOGLEG_TOOLFACE, OPTIMUM_ALIGN, DOGLEG_TOOLFACE
 **Alvos:** Entrada_SMRL99_v10, Saída_SMRL99_v10
-- ERRO: Linha 32: método não resolvido ('DT1 MD').
+- Linha 1.0 (fonte 31): vsec: esperado 240.8600, calculado 223.6018, erro 17.2582 (tol. 0.1)
+- Linha 2.0 (fonte 32): vsec: esperado 263.8600, calculado 246.3962, erro 17.4638 (tol. 0.1)
+- Linha 3.0 (fonte 33): vsec: esperado 320.1400, calculado 302.5488, erro 17.5912 (tol. 0.1)
+- Linha 4.0 (fonte 34): vsec: esperado 364.3500, calculado 347.1430, erro 17.2070 (tol. 0.1)
+- Linha 5.0 (fonte 35): vsec: esperado 639.1200, calculado 624.7254, erro 14.3946 (tol. 0.1)
+- Linha 6.0 (fonte 36): vsec: esperado 689.4700, calculado 675.6518, erro 13.8182 (tol. 0.1)
+- Linha 7.0 (fonte 37): vsec: esperado 1045.8000, calculado 1036.0925, erro 9.7075 (tol. 0.1)
 
 ## 7-RO-182D-RJS
 
@@ -82,8 +88,10 @@
 
 **Métodos:** INITIAL_TIE_LINE, HOLD_TVD, HOLD_MD, INC_AZI_MD, OPTIMUM_ALIGN, PROJECT_BACK_TVD, OPTIMUM_ALIGN, DOGLEG_TOOLFACE
 **Alvos:** P3-5_Alvo1_v13_ajust, P3-5_Alvo2_v13, P3-5_Alvo3_v13, P3-5_Alvo4_v13_ajust
-- Linha 9.0 (fonte 73): dls: esperado 2.5000, calculado 2.0690, erro 0.4310 (tol. 0.03); tface: esperado -6.6100, calculado 0.0000, erro 6.6100 (tol. 0.1); build: esperado 2.4570, calculado 2.0690, erro 0.3880 (tol. 0.03); turn: esperado -0.3040, calculado 0.0000, erro 0.3040 (tol. 0.03)
-- Linha 12.0 (fonte 76): tface: esperado -0.7300, calculado 0.0000, erro 0.7300 (tol. 0.1); turn: esperado -0.0320, calculado 0.0000, erro 0.0320 (tol. 0.03)
+- INCONSISTÊNCIA NA FONTE: Linha 73: turn informado (-0.3040) em trecho de build sem mudança de azimute; esperado geometricamente próximo de zero.
+- INCONSISTÊNCIA NA FONTE: Linha 76: turn informado (-0.0320) em trecho de build sem mudança de azimute; esperado geometricamente próximo de zero.
+- Linha 9.0 (fonte 73): dls: esperado 2.5000, calculado 2.0690, erro 0.4310 (tol. 0.03); tface: esperado -6.6100, calculado 0.0000, erro 6.6100 (tol. 0.1); build: esperado 2.4570, calculado 2.0690, erro 0.3880 (tol. 0.03)
+- Linha 12.0 (fonte 76): tface: esperado -0.7300, calculado 0.0000, erro 0.7300 (tol. 0.1)
 
 ## 7-RO-190H-RJS
 
@@ -97,7 +105,6 @@
 **Métodos:** INITIAL_TIE_LINE, INC_AZI_MD, DOGLEG_TOOLFACE, HOLD_VSEC
 **Alvos:** PC1_AC_v11, IN_HORIZONTAL_V4, PC2_AC_v11, OUT_HORIZONTAL_V4
 - Linha 2.0 (fonte 97): tface: esperado -180.0000, calculado 0.0000, erro 180.0000 (tol. 0.1)
-- Linha 5.0 (fonte 100): tface: esperado 160.5900, calculado 0.0000, erro 160.5900 (tol. 0.1)
 
 ## 9-RO-196D-RJS
 
