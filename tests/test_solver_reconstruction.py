@@ -6,7 +6,7 @@ from caesar.methods.dogleg_tf import calculate_trajectory as calculate_dogleg
 from caesar.methods.optimum_align import calculate_optimum_align
 
 
-POSITION_TOL = 0.05  # 5 cm; independent reconstruction acceptance
+POSITION_TOL = 1e-3  # 1 mm; solver and reconstructed trajectory must agree
 START = {
     "depth": 1000.0,
     "inclination": 10.0,
