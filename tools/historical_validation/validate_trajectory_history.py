@@ -85,10 +85,32 @@ def get_value(row, aliases):
     return None
 
 
-def read_rows(path: Path):
+def read_rows(path: Path, sheet_name: str | None = None):
+    if path.suffix.lower() in {".xlsx", ".xlsm"}:
+        try:
+            from openpyxl import load_workbook
+        except ImportError as exc:
+            raise RuntimeError("Para ler Excel, instale com: pip install -e .[historical]") from exc
+        workbook = load_workbook(path, read_only=True, data_only=True)
+        if sheet_name:
+            if sheet_name not in workbook.sheetnames:
+                raise ValueError(f"Aba '{sheet_name}' não encontrada. Abas disponíveis: {workbook.sheetnames}")
+            sheet = workbook[sheet_name]
+        else:
+            sheet = workbook["Trajetorias"] if "Trajetorias" in workbook.sheetnames else workbook.active
+        iterator = sheet.iter_rows(values_only=True)
+        headers = next(iterator, None)
+        if not headers:
+            return []
+        headers = [str(v).strip() if v is not None else "" for v in headers]
+        return [
+            {headers[i]: row[i] if i < len(row) else None for i in range(len(headers)) if headers[i]}
+            for row in iterator if any(v is not None for v in row)
+        ]
+
     raw = path.read_text(encoding="utf-8-sig")
     try:
-        dialect = csv.Sniffer().sniff(raw[:8192], delimiters="\t;,")
+        dialect = csv.Sniffer().sniff(raw[:8192], delimiters="\\t;,")
     except csv.Error:
         dialect = csv.excel_tab
     return list(csv.DictReader(raw.splitlines(), dialect=dialect))
