@@ -274,7 +274,7 @@ def validate_well(name, well):
                         and abs(expected) > TOLERANCES["turn"]
                         and abs(float(calculated["build"][i])) > TOLERANCES["build"]
                         and i > 0
-                        and abs(float(calculated["azi"][i]) - float(calculated["azi"][i - 1])) <= TOLERANCES["azi"]):
+                        and abs((float(calculated["azi"][i]) - float(calculated["azi"][i - 1]) + 180.0) % 360.0 - 180.0) <= TOLERANCES["azi"]):
                     check["pass"] = True
                     check["classification"] = "SOURCE_INCONSISTENCY"
                     result["source_inconsistencies"].append(
