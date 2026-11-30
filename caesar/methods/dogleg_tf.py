@@ -13,27 +13,12 @@ from caesar.core.clsTrajectoryCalculation import (
 # PRECISÃO NUMÉRICA
 # ============================================================
 
-DECIMAL_PLACES = 4
 SOLVER_POSITION_TOL = 1e-4  # 0.1 mm
 SOLVER_FTOL = 1e-12
 SOLVER_XTOL = 1e-12
 SOLVER_GTOL = 1e-12
 SOLVER_MAX_NFEV = 3000
 
-
-def round2(value):
-    """Mantém os valores de engenharia com duas casas decimais."""
-
-    return float(np.round(value, DECIMAL_PLACES))
-
-
-def round_dict_values(data, keys):
-    """Cria uma cópia arredondando somente os campos numéricos indicados."""
-    result = dict(data)
-    for key in keys:
-        if key in result and result[key] is not None:
-            result[key] = round2(result[key])
-    return result
 
 # =========================
 # CURVE
@@ -199,8 +184,8 @@ def solve_curve_hold(last, dls, target):
     dls_candidates = [dls]
 
     for i in range(1, max_attempts + 1):
-        dls_candidates.append(round2(dls + i * dls_step))
-        lower_dls = round2(dls - i * dls_step)
+        dls_candidates.append(dls + i * dls_step)
+        lower_dls = dls - i * dls_step
         if lower_dls > 0:
             dls_candidates.append(lower_dls)
 
@@ -256,8 +241,8 @@ def solve_tool_face(last, values):
     )
 
     return (
-        round2(rad2deg(inc)),
-        round2(normalize_angle_deg(rad2deg(azi)))
+        float(rad2deg(inc)),
+        float(normalize_angle_deg(rad2deg(azi)))
     )
 
 
@@ -345,24 +330,21 @@ def calculate_trajectory(params):
     for i in range(len(md)-1):
 
         point = {
-            "depth": round2(md[i+1]),
-            "extension": round2(increments[i]),
-            "inclination": round2(inc_list[i+1]),
-            "azimuth": round2(azi_list[i+1]),
-            "verticalDepth": round2(well.tvd[i+1]),
-            "ns": round2(well.north[i+1]),
-            "ew": round2(well.east[i+1]),
-            "dls": round2(well.dls[i+1]),
-            "displacement": round2(well.vs[i+1]),
-            "toolface": round2(well.toolface[i+1]),
-            "build": round2(well.build[i+1]),
-            "turn": round2(well.turn[i+1]),
+            "depth": float(md[i+1]),
+            "extension": float(increments[i]),
+            "inclination": float(inc_list[i+1]),
+            "azimuth": float(azi_list[i+1]),
+            "verticalDepth": float(well.tvd[i+1]),
+            "ns": float(well.north[i+1]),
+            "ew": float(well.east[i+1]),
+            "dls": float(well.dls[i+1]),
+            "displacement": float(well.vs[i+1]),
+            "toolface": float(well.toolface[i+1]),
+            "build": float(well.build[i+1]),
+            "turn": float(well.turn[i+1]),
             "sectionType": section_type,
             "target": ""
         }
-
-        if(isinstance(md[i+1], np.int64)):
-            point["depth"] = int(md[i+1])
 
         # -------- VALIDAÇÃO DE ALVO --------
         if target_reached(point, target):
