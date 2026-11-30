@@ -66,10 +66,12 @@ def norm_key(value: str) -> str:
     return re.sub(r"\s+", " ", value.strip().lower())
 
 
-def number(value: str | None):
-    if value is None or not value.strip():
+def number(value):
+    if value is None or (isinstance(value, str) and not value.strip()):
         return None
-    text = value.strip().replace(" ", "")
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value).strip().replace(" ", "")
     # Source convention: comma is a thousands separator, dot is decimal.
     text = text.replace(",", "")
     return float(text)
@@ -266,11 +268,12 @@ def validate_well(name, well):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("input", type=Path, help="Arquivo TSV/CSV com as colunas do histórico.")
+    parser.add_argument("input", type=Path, help="Arquivo Excel (.xlsx/.xlsm), TSV ou CSV.")
+    parser.add_argument("--sheet", help="Nome da aba Excel. Padrão: Trajetorias ou aba ativa.")
     parser.add_argument("--json", type=Path, default=Path("historical_validation_report.json"))
     parser.add_argument("--markdown", type=Path, default=Path("historical_validation_report.md"))
     args = parser.parse_args()
-    rows = read_rows(args.input)
+    rows = read_rows(args.input, args.sheet)
     wells = parse_input(rows)
     reports = [validate_well(name, well) for name, well in wells.items()]
     summary = {
