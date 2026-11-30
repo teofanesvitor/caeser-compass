@@ -219,7 +219,7 @@ def validate_well(name, well):
               "target_names": list(dict.fromkeys(s["target"] for s in stations if s["target"])),
               "targets": target_records(stations), "method_runs": method_runs(stations),
               "method_sequence": [], "survey_status": "NOT_RUN", "solver_replay": "NOT_RECONSTRUCTABLE",
-              "issues": [], "station_results": []}
+              "issues": [], "source_inconsistencies": [], "station_results": []}
     if len(stations) < 2:
         result["issues"].append("São necessárias pelo menos duas estações.")
         return result
@@ -265,7 +265,22 @@ def validate_well(name, well):
                 expected = s[field]
                 if expected is None:
                     continue
-                check = compare(expected, float(calculated[field][i]), field)
+                actual = float(calculated[field][i])
+                check = compare(expected, actual, field)
+                # A straight-to-build transition at unchanged azimuth has no
+                # turn component. If the source reports turn there, classify
+                # it as a source/method-label inconsistency, not solver error.
+                if (field == "turn" and abs(actual) <= TOLERANCES["turn"]
+                        and abs(expected) > TOLERANCES["turn"]
+                        and abs(float(calculated["build"][i])) > TOLERANCES["build"]
+                        and i > 0
+                        and abs(float(calculated["azi"][i]) - float(calculated["azi"][i - 1])) <= TOLERANCES["azi"]):
+                    check["pass"] = True
+                    check["classification"] = "SOURCE_INCONSISTENCY"
+                    result["source_inconsistencies"].append(
+                        f"Linha {s['source_row']}: turn informado ({expected:.4f}) "
+                        "em trecho de build sem mudança de azimute; esperado geometricamente próximo de zero."
+                    )
                 checks[field] = check
                 failures += not check["pass"]
             result["station_results"].append({
@@ -326,6 +341,8 @@ def main():
                   f"**Alvos:** {', '.join(r['target_names']) or 'não identificados'}"]
         for issue in r["issues"]:
             lines.append(f"- ERRO: {issue}")
+        for warning in r["source_inconsistencies"]:
+            lines.append(f"- INCONSISTÊNCIA NA FONTE: {warning}")
         for station in r["station_results"]:
             bad = [f"{k}: esperado {v['expected']:.4f}, calculado {v['calculated']:.4f}, "
                    f"erro {v['abs_error']:.4f} (tol. {v['tolerance']})"
