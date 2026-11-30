@@ -78,9 +78,7 @@ def solve_curve(last, target):
 
     theta, phi, length = res.x
 
-    # A partir daqui, os valores que seguem para a trajetória ficam
-    # limitados a duas casas decimais.
-    # Preserve full solver precision for the trajectory reconstruction.
+    # Preserve the full solver precision for trajectory construction.
     return (
         float(rad2deg(theta)),
         float(normalize_angle_deg(rad2deg(phi))),
@@ -310,8 +308,7 @@ def calculate_trajectory(params):
 
     # -------- MD absoluto --------
 
-    # Keep full precision during geometry construction. Rounding is applied
-    # only when serializing the resulting survey points.
+    # Preserve full precision through geometry construction and returned points.
     md = np.array([md0 + sum(increments[:i]) for i in range(len(increments) + 1)])
 
     # -------- TrajetÃ³ria --------
