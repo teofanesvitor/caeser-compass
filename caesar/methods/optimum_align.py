@@ -15,7 +15,7 @@ from caesar.core.clsTrajectoryCalculation import (
 )
 
 
-POSITION_TOL = 1e-3
+POSITION_TOL = 1e-4
 ARCSIN_EPS = 1e-12
 BOUNDS = ([0.0, 0.0, 25.0], [pi, 2 * pi, 1e6])
 
@@ -224,10 +224,11 @@ def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, d
         args=(theta0, phi0, theta_f, phi_f, dls1_rad, dls2_rad, *trig_consts, delta_tvd, delta_n, delta_e),
         method="trf",
         tr_solver="exact",
-        ftol=1e-8,
-        xtol=1e-8,
-        gtol=1e-8,
-        max_nfev=300,
+        ftol=1e-12,
+        xtol=1e-12,
+        gtol=1e-12,
+        x_scale="jac",
+        max_nfev=3000,
     )
 
     if not res.success:
@@ -256,67 +257,76 @@ def solve_curve_hold_curve_with_dls_relax(
     delta_tvd,
     delta_n,
     delta_e,
-    step=0.1,
-    max_iter=200,
+    step=None,
+    max_iter=None,
     residual_tol=POSITION_TOL,
 ):
-    # If the initial DLS does not close the target, keep increasing both values
-    # and keep the best converged candidate found along the sweep. Each solve
-    # is warm-started from the previous one's result instead of restarting
-    # from the geometric guess every time - this is the main cost driver in
-    # the original code, since each least_squares call is itself expensive.
+    """Solve CHC using the two supplied DLS values as fixed inputs.
+
+    The historical implementation relaxed/increased DLS until the target
+    closed. That changes user inputs and can produce a geometrically plausible
+    but operationally different plan. This version searches multiple initial
+    guesses while keeping both DLS values invariant, then selects the
+    minimum-length solution that satisfies the positional residual.
+    """
+    if dls1 is None or dls2 is None or dls1 <= 0 or dls2 <= 0:
+        raise ValueError("DLS1 e DLS2 devem ser positivos e informados")
+
     theta0 = deg2rad(theta0_deg)
     phi0 = deg2rad(phi0_deg)
     theta_f = deg2rad(theta_f_deg)
     phi_f = deg2rad(phi_f_deg)
 
-    # Trig terms that are constant across the entire sweep - hoisted out of
-    # the residual function, which used to recompute them on every call.
     trig_consts = (
         np.cos(theta0), np.sin(theta0) * np.cos(phi0), np.sin(theta0) * np.sin(phi0),
         np.cos(theta_f), np.sin(theta_f) * np.cos(phi_f), np.sin(theta_f) * np.sin(phi_f),
     )
 
     theta_guess, phi_guess = target_direction_guess(delta_tvd, delta_n, delta_e)
-    x0 = np.array([
-        0.5 * (theta_guess + theta_f) % pi,
-        phi_guess % (2 * pi),
-        max(np.hypot(delta_n, delta_e) * 0.3, 25.0),
-    ])
+    base_hold = max(float(np.hypot(delta_n, delta_e)) * 0.3, 25.0)
+    seeds = [
+        np.array([np.clip(0.5 * (theta_guess + theta_f), 1e-6, pi - 1e-6),
+                  phi_guess % (2 * pi), base_hold]),
+        np.array([np.clip(theta_guess, 1e-6, pi - 1e-6),
+                  phi_f % (2 * pi), base_hold]),
+        np.array([np.clip(theta_f, 1e-6, pi - 1e-6),
+                  phi_guess % (2 * pi), base_hold]),
+        np.array([np.clip(0.5 * (theta0 + theta_f), 1e-6, pi - 1e-6),
+                  phi0 % (2 * pi), base_hold]),
+        np.array([np.clip(0.5 * (theta_guess + theta_f), 1e-6, pi - 1e-6),
+                  (phi_guess + pi) % (2 * pi), max(base_hold * 0.5, 25.0)]),
+        np.array([np.clip(0.5 * (theta_guess + theta_f), 1e-6, pi - 1e-6),
+                  (phi_guess + pi / 2) % (2 * pi), max(base_hold * 1.5, 25.0)]),
+    ]
 
-    best = None
-
-    for i in range(max_iter):
+    valid = []
+    best_error = float("inf")
+    for x0 in seeds:
         candidate = _solve_with_dls(
-            theta0,
-            phi0,
-            theta_f,
-            phi_f,
-            dls1 + i * step,
-            dls2 + i * step,
-            trig_consts,
-            x0,
-            delta_tvd,
-            delta_n,
-            delta_e,
+            theta0, phi0, theta_f, phi_f, dls1, dls2,
+            trig_consts, x0, delta_tvd, delta_n, delta_e,
         )
         if candidate is None:
             continue
 
-        error, theta, phi, hold_length, cur_dls1, cur_dls2, x_sol = candidate
-        x0 = x_sol  # warm start the next DLS in the sweep
-
-        if best is None or error < best[0]:
-            best = (error, theta, phi, hold_length, cur_dls1, cur_dls2)
-
+        error, theta, phi, hold_length, _, _, _ = candidate
+        best_error = min(best_error, error)
         if error <= residual_tol:
-            break
+            l1, l2 = arc_lengths(
+                theta0_deg, phi0_deg, theta, phi,
+                theta_f_deg, phi_f_deg, dls1, dls2,
+            )
+            valid.append((l1 + hold_length + l2, theta, phi, hold_length))
 
-    if best is None:
-        raise RuntimeError("Solver nao convergiu mesmo aumentando o DLS")
+    if not valid:
+        raise RuntimeError(
+            "Optimum Align não encontrou solução com os DLS de entrada fixos "
+            f"({dls1:.6g}, {dls2:.6g}). Melhor resíduo: {best_error:.6g} m; "
+            f"tolerância: {residual_tol:.6g} m. Os DLS não foram alterados."
+        )
 
-    _, theta, phi, hold_length, best_dls1, best_dls2 = best
-    return theta, phi, hold_length, best_dls1, best_dls2
+    _, theta, phi, hold_length = min(valid, key=lambda item: item[0])
+    return theta, phi, hold_length, float(dls1), float(dls2)
 
 
 def arc_lengths(theta0_deg, phi0_deg, theta_deg, phi_deg, theta_f_deg, phi_f_deg, dls1, dls2):
