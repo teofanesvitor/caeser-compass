@@ -3,6 +3,7 @@ pyproject.toml
 caesar/__init__.py
 caesar/__main__.py
 caesar/core/__init__.py
+caesar/core/clsTrajectoryCalculation.py
 caesar/core/trajectory.py
 caesar/methods/__init__.py
 caesar/methods/base.py
@@ -36,6 +37,7 @@ tests/test_multi_target.py
 tests/test_multi_target_terminal.py
 tests/test_optimum_align_adapter.py
 tests/test_planner.py
+tests/test_reference_cases.py
 tests/test_slant_optimizer.py
 tests/test_solver_adapters.py
 tests/test_trajectory.py

@@ -4,6 +4,9 @@ scipy>=1.10
 [dev]
 pytest>=7.4
 
+[historical]
+openpyxl>=3.1
+
 [ui]
 streamlit>=1.35
 plotly>=5.20
