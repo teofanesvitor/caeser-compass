@@ -41,34 +41,44 @@ def test_final_target_requires_explicit_orientation():
 
 
 
-def test_optimum_align_keeps_input_dls_fixed(monkeypatch):
+def test_optimum_align_increases_dls_until_convergence(monkeypatch):
+    calls = []
+
+    def fake_solve(theta0, phi0, theta_f, phi_f, dls1, dls2,
+                   trig_consts, x0, delta_tvd, delta_n, delta_e):
+        calls.append((dls1, dls2, x0.copy()))
+        error = 0.01 if len(calls) < 3 else 5e-5
+        return (error, 40.0, 25.0, 120.0, dls1, dls2, x0 + 0.01)
+
+    monkeypatch.setattr(optimum_align, "_solve_with_dls", fake_solve)
+
+    result = optimum_align.solve_curve_hold_curve_with_dls_relax(
+        10.0, 20.0, 30.0, 40.0, 2.5, 3.0, 500.0, 100.0, 50.0,
+        step=0.1, max_iter=5,
+    )
+
+    assert result == (40.0, 25.0, 120.0, 2.7, 3.2)
+    assert [(d1, d2) for d1, d2, _ in calls] == [
+        (2.5, 3.0), (2.6, 3.1), (2.7, 3.2)
+    ]
+    assert calls[1][2][0] == pytest.approx(calls[0][2][0] + 0.01)
+
+
+def test_optimum_align_rejects_when_no_dls_attempt_closes(monkeypatch):
     calls = []
 
     def fake_solve(theta0, phi0, theta_f, phi_f, dls1, dls2,
                    trig_consts, x0, delta_tvd, delta_n, delta_e):
         calls.append((dls1, dls2))
-        return (1e-7, 40.0, 25.0, 120.0, dls1, dls2, x0)
-
-    monkeypatch.setattr(optimum_align, "_solve_with_dls", fake_solve)
-    monkeypatch.setattr(optimum_align, "arc_lengths", lambda *args: (80.0, 90.0))
-
-    result = optimum_align.solve_curve_hold_curve_with_dls_relax(
-        10.0, 20.0, 30.0, 40.0, 2.5, 3.0, 500.0, 100.0, 50.0
-    )
-
-    assert result[3:] == (2.5, 3.0)
-    assert calls
-    assert all(pair == (2.5, 3.0) for pair in calls)
-
-
-def test_optimum_align_rejects_unclosed_fixed_dls(monkeypatch):
-    def fake_solve(theta0, phi0, theta_f, phi_f, dls1, dls2,
-                   trig_consts, x0, delta_tvd, delta_n, delta_e):
         return (0.01, 40.0, 25.0, 120.0, dls1, dls2, x0)
 
     monkeypatch.setattr(optimum_align, "_solve_with_dls", fake_solve)
 
-    with pytest.raises(RuntimeError, match="DLS não foram alterados"):
+    with pytest.raises(RuntimeError, match="não encontrou solução dentro da tolerância"):
         optimum_align.solve_curve_hold_curve_with_dls_relax(
-            10.0, 20.0, 30.0, 40.0, 2.5, 3.0, 500.0, 100.0, 50.0
+            10.0, 20.0, 30.0, 40.0, 2.5, 3.0, 500.0, 100.0, 50.0,
+            max_iter=4,
         )
+
+    assert len(calls) == 4
+    assert calls[-1] == (2.8, 3.3)
