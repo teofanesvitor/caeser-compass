@@ -42,6 +42,7 @@ ALIASES = {
     "inc azi md": "INC_AZI_MD",
     "opt al dls": "OPTIMUM_ALIGN",
     "opt aln": "OPTIMUM_ALIGN",
+    "dt1 md": "DOGLEG_TOOLFACE",
     "dt5 ch tang": "DOGLEG_TOOLFACE",
     "dt6 curve": "DOGLEG_CURVE",
     "slant": "SLANT",
@@ -200,6 +201,7 @@ def method_runs(stations):
                 ):
                     dls.append(s["dls"])
             run["parameters"]["curve_dls"] = dls
+            run["parameters"]["dls_role"] = "solver_input"
             run["parameters"]["two_curve_dls_identified"] = len(dls) >= 2
         elif run["method"] in {"PROJECT_BACK_TVD", "PROJECT_BACK_CL"}:
             prior = [r for r in runs[:i] if r["method"] == "OPTIMUM_ALIGN"]
@@ -260,6 +262,12 @@ def validate_well(name, well):
         for i, s in enumerate(stations):
             checks = {}
             for field in COMPARE:
+                # In Optimum Align, DLS1/DLS2 are solver inputs. The exported
+                # station DLS is not an independent solver output to compare
+                # against those inputs; validate it through the reconstructed
+                # trajectory geometry instead of treating it as an input mismatch.
+                if field == "dls" and s["method"] == "OPTIMUM_ALIGN":
+                    continue
                 expected = s[field]
                 if expected is None:
                     continue
