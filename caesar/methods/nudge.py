@@ -55,22 +55,22 @@ def solve_align_to_target(start, target, constraints):
     best_error = 1e9
     previous_best_azi = None
 
-    def build_solution(result, rounded_dls, final_azi, final_error, success=False):
+    def build_solution(result, dls_value, final_azi, final_error, success=False):
         return {
             "success": success,
-            "initial_md": round(start["depth"], 2),
-            "initial_inc": round(start["inclination"], 3),
-            "initial_azi": round(start["azimuth"], 3),
-            "final_md": round(result["end_md"], 2),
-            "final_inc": round(constraints["final_inc"], 3),
-            "final_azi": round(final_azi, 3),
-            "dls": rounded_dls,
-            "azi_error": round(final_error, 6),
+            "initial_md": float(start["depth"]),
+            "initial_inc": float(start["inclination"]),
+            "initial_azi": float(start["azimuth"]),
+            "final_md": float(result["end_md"]),
+            "final_inc": float(constraints["final_inc"]),
+            "final_azi": float(final_azi),
+            "dls": float(dls_value),
+            "azi_error": float(final_error),
         }
 
     def evaluate_azimuth(azi_candidate, dls, evaluation_cache):
 
-        key = (round(azi_candidate, 6), round(dls, 6))
+        key = (float(azi_candidate), float(dls))
 
         if key in evaluation_cache:
             return evaluation_cache[key]
@@ -123,7 +123,6 @@ def solve_align_to_target(start, target, constraints):
     while dls <= MAX_DLS:
 
         evaluation_cache = {}
-        rounded_dls = round(dls, 3)
 
         previous_azi = None
         previous_error = None
@@ -151,7 +150,7 @@ def solve_align_to_target(start, target, constraints):
 
                 best_solution = build_solution(
                     result,
-                    rounded_dls,
+                    dls,
                     azi,
                     abs_error,
                     success=False,
@@ -183,7 +182,7 @@ def solve_align_to_target(start, target, constraints):
 
                         best_solution = build_solution(
                                 final_result,
-                                rounded_dls,
+                                dls,
                                 solved_azi,
                                 final_error,
                                 success=final_error <= AZI_TOLERANCE,
@@ -198,7 +197,7 @@ def solve_align_to_target(start, target, constraints):
             previous_azi = azi
             previous_error = current_error
 
-        dls = round(dls + DLS_INCREMENT, 3)
+        dls += DLS_INCREMENT
 
     return best_solution
 
