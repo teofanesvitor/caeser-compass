@@ -4,7 +4,7 @@ import json
 import numpy as np
 from scipy.optimize import brentq, least_squares
 
-from caesar.core.clsTrajectoryCalculation import (
+from clsTrajectoryCalculation import (
     WellTrajectory,
     deg2rad,
     rad2deg,
@@ -304,7 +304,7 @@ def _build_results(last_data, target_raw, section_type, md, azimuth):
     return results
 
 
-def calculate_slant(params, progress=None):
+def calculate_slant(params):
     _require_keys(params, ("last_data", "target", "method", "values"), "params")
 
     last_data = params["last_data"]
@@ -339,45 +339,3 @@ def calculate_slant(params, progress=None):
         {"kop": solved["kop"], "inc": solved["inc"], "hold": solved["hold"], "build_len": build_len},
         azimuth,
     )
-
-
-
-def optimize_slant_hold_lengths(last_data, target, method_flags, values, hold_lengths, constraints):
-    """Evaluate Slant over fixed HOLD_LEN values and select the shortest valid result."""
-    from caesar.planner.evaluator import evaluate_candidate, select_shortest
-
-    holds = tuple(float(value) for value in hold_lengths)
-    if not holds:
-        raise ValueError("Informe pelo menos um comprimento de hold.")
-    flags = dict(method_flags)
-    flags["hold_len"] = True
-    if sum(bool(value) for value in flags.values()) != 2:
-        raise ValueError(
-            "Com HOLD_LEN fixo, informe exatamente mais um parâmetro conhecido entre KOP, DLS e INC."
-        )
-
-    candidates, errors = [], {}
-    for hold in holds:
-        try:
-            known = dict(values)
-            known["hold_len"] = hold
-            segment = calculate_slant({
-                "last_data": dict(last_data), "target": dict(target),
-                "method": flags, "values": known,
-            }, None)
-            points = [dict(last_data)] + [dict(point) for point in segment]
-            candidates.append(evaluate_candidate(
-                method=f"Slant HOLD={hold:g}", points=points,
-                target=target, constraints=constraints,
-            ))
-        except (KeyError, TypeError, ValueError, RuntimeError, ArithmeticError) as exc:
-            errors[str(hold)] = str(exc)
-
-    valid = [candidate for candidate in candidates if candidate.valid]
-    if not valid:
-        raise ValueError(
-            "Nenhuma solução Slant válida para os holds avaliados. "
-            f"Rejeições: {errors}; inválidas: "
-            f"{[item.reasons for item in candidates if not item.valid]}"
-        )
-    return {"best": select_shortest(valid), "candidates": candidates, "errors": errors}

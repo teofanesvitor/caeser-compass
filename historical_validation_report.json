@@ -70,10 +70,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             2
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 2,
+            "target": "",
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -99,7 +110,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 2,
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            3
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 3,
+            "target": "",
+            "md": 790.0,
+            "tvd": 790.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 4,
               "linha": 3.0,
@@ -119,7 +159,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 3,
+            "md": 790.0,
+            "tvd": 790.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            4
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 4,
+            "target": "",
+            "md": 1640.0,
+            "tvd": 1640.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 5,
               "linha": 4.0,
@@ -139,7 +208,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 4,
+            "md": 1640.0,
+            "tvd": 1640.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            5
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 5,
+            "target": "",
+            "md": 1940.0,
+            "tvd": 1933.94,
+            "ns": -41.93,
+            "ew": -30.47,
+            "inc": 20.0,
+            "azi": 216.0
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 6,
               "linha": 5.0,
@@ -161,13 +259,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 5,
+            "md": 1940.0,
+            "tvd": 1933.94,
+            "ns": -41.93,
+            "ew": -30.47,
+            "inc": 20.0,
+            "azi": 216.0
+          },
           "source_rows": [
-            3,
-            4,
-            5,
             6
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 6,
+            "target": "",
+            "md": 2010.0,
+            "tvd": 1999.72,
+            "ns": -61.3,
+            "ew": -44.54,
+            "inc": 20.0,
+            "azi": 216.0
+          },
           "parameters": {}
         },
         {
@@ -234,12 +348,31 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 6,
+            "md": 2010.0,
+            "tvd": 1999.72,
+            "ns": -61.3,
+            "ew": -44.54,
+            "inc": 20.0,
+            "azi": 216.0
+          },
           "source_rows": [
             7,
             8,
             9
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 9,
+            "target": "",
+            "md": 2966.19,
+            "tvd": 2641.0,
+            "ns": -451.62,
+            "ew": -533.14,
+            "inc": 85.0,
+            "azi": 220.91
+          },
           "parameters": {
             "curve_dls": [
               2.0,
@@ -273,12 +406,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 9,
+            "md": 2966.19,
+            "tvd": 2641.0,
+            "ns": -451.62,
+            "ew": -533.14,
+            "inc": 85.0,
+            "azi": 220.91
+          },
           "source_rows": [
             10
           ],
           "targets": [
             "Início_S-MRL-112_v17"
           ],
+          "output_point": {
+            "source_row": 10,
+            "target": "Início_S-MRL-112_v17",
+            "md": 3080.93,
+            "tvd": 2651.0,
+            "ns": -538.0,
+            "ew": -608.0,
+            "inc": 85.0,
+            "azi": 220.91
+          },
           "parameters": {},
           "linked_to": "OPTIMUM_ALIGN"
         },
@@ -326,6 +478,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 10,
+            "md": 3080.93,
+            "tvd": 2651.0,
+            "ns": -538.0,
+            "ew": -608.0,
+            "inc": 85.0,
+            "azi": 220.91
+          },
           "source_rows": [
             11,
             12
@@ -333,6 +494,16 @@
           "targets": [
             "Fim_S-MRL-112_v17"
           ],
+          "output_point": {
+            "source_row": 12,
+            "target": "Fim_S-MRL-112_v17",
+            "md": 3438.32,
+            "tvd": 2653.0,
+            "ns": -808.0,
+            "ew": -842.0,
+            "inc": 90.26,
+            "azi": 220.91
+          },
           "parameters": {}
         }
       ],
@@ -1363,10 +1534,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             13
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 13,
+            "target": "",
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -1392,7 +1574,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 13,
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            14
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 14,
+            "target": "",
+            "md": 735.0,
+            "tvd": 735.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 15,
               "linha": 3.0,
@@ -1414,11 +1625,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 14,
+            "md": 735.0,
+            "tvd": 735.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
-            14,
             15
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 15,
+            "target": "",
+            "md": 1710.0,
+            "tvd": 1710.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {}
         },
         {
@@ -1485,12 +1714,31 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 15,
+            "md": 1710.0,
+            "tvd": 1710.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             16,
             17,
             18
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 18,
+            "target": "",
+            "md": 2988.38,
+            "tvd": 2699.0,
+            "ns": -184.57,
+            "ew": 533.62,
+            "inc": 85.0,
+            "azi": 122.17
+          },
           "parameters": {
             "curve_dls": [
               1.5,
@@ -1524,12 +1772,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 18,
+            "md": 2988.38,
+            "tvd": 2699.0,
+            "ns": -184.57,
+            "ew": 533.62,
+            "inc": 85.0,
+            "azi": 122.17
+          },
           "source_rows": [
             19
           ],
           "targets": [
             "Início_P1_v24"
           ],
+          "output_point": {
+            "source_row": 19,
+            "target": "Início_P1_v24",
+            "md": 3045.75,
+            "tvd": 2704.0,
+            "ns": -215.0,
+            "ew": 582.0,
+            "inc": 85.0,
+            "azi": 122.17
+          },
           "parameters": {},
           "linked_to": "OPTIMUM_ALIGN"
         },
@@ -1577,6 +1844,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 19,
+            "md": 3045.75,
+            "tvd": 2704.0,
+            "ns": -215.0,
+            "ew": 582.0,
+            "inc": 85.0,
+            "azi": 122.17
+          },
           "source_rows": [
             20,
             21
@@ -1584,6 +1860,16 @@
           "targets": [
             "Fim_P1_v24"
           ],
+          "output_point": {
+            "source_row": 21,
+            "target": "Fim_P1_v24",
+            "md": 3445.74,
+            "tvd": 2706.0,
+            "ns": -427.92,
+            "ew": 920.54,
+            "inc": 90.03,
+            "azi": 122.17
+          },
           "parameters": {}
         }
       ],
@@ -2426,10 +2712,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             22
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 22,
+            "target": "",
+            "md": 782.0,
+            "tvd": 782.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -2455,7 +2752,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 22,
+            "md": 782.0,
+            "tvd": 782.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            23
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 23,
+            "target": "",
+            "md": 1655.0,
+            "tvd": 1655.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 24,
               "linha": 3.0,
@@ -2475,7 +2801,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 23,
+            "md": 1655.0,
+            "tvd": 1655.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            24
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 24,
+            "target": "",
+            "md": 1947.04,
+            "tvd": 1943.89,
+            "ns": -22.27,
+            "ew": -29.56,
+            "inc": 14.6,
+            "azi": 233.0
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 25,
               "linha": 4.0,
@@ -2495,7 +2850,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 24,
+            "md": 1947.04,
+            "tvd": 1943.89,
+            "ns": -22.27,
+            "ew": -29.56,
+            "inc": 14.6,
+            "azi": 233.0
+          },
+          "source_rows": [
+            25
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 25,
+            "target": "",
+            "md": 2047.04,
+            "tvd": 2040.66,
+            "ns": -37.44,
+            "ew": -49.69,
+            "inc": 14.6,
+            "azi": 233.0
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 26,
               "linha": 5.0,
@@ -2517,13 +2901,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 25,
+            "md": 2047.04,
+            "tvd": 2040.66,
+            "ns": -37.44,
+            "ew": -49.69,
+            "inc": 14.6,
+            "azi": 233.0
+          },
           "source_rows": [
-            23,
-            24,
-            25,
             26
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 26,
+            "target": "",
+            "md": 2520.0,
+            "tvd": 2441.99,
+            "ns": -261.43,
+            "ew": -43.24,
+            "inc": 50.81,
+            "azi": 162.97
+          },
           "parameters": {}
         },
         {
@@ -2570,6 +2970,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 26,
+            "md": 2520.0,
+            "tvd": 2441.99,
+            "ns": -261.43,
+            "ew": -43.24,
+            "inc": 50.81,
+            "azi": 162.97
+          },
           "source_rows": [
             27,
             28
@@ -2577,6 +2986,16 @@
           "targets": [
             "Entrada_SMRL99_Piloto_v3"
           ],
+          "output_point": {
+            "source_row": 28,
+            "target": "Entrada_SMRL99_Piloto_v3",
+            "md": 2985.91,
+            "tvd": 2663.0,
+            "ns": -633.0,
+            "ew": 127.0,
+            "inc": 63.68,
+            "azi": 154.14
+          },
           "parameters": {}
         },
         {
@@ -2601,7 +3020,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 28,
+            "md": 2985.91,
+            "tvd": 2663.0,
+            "ns": -633.0,
+            "ew": 127.0,
+            "inc": 63.68,
+            "azi": 154.14
+          },
+          "source_rows": [
+            29
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 29,
+            "target": "",
+            "md": 3226.52,
+            "tvd": 2796.0,
+            "ns": -812.84,
+            "ew": 213.89,
+            "inc": 49.0,
+            "azi": 154.3
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 30,
               "linha": 9.0,
@@ -2623,11 +3071,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 29,
+            "md": 3226.52,
+            "tvd": 2796.0,
+            "ns": -812.84,
+            "ew": 213.89,
+            "inc": 49.0,
+            "azi": 154.3
+          },
           "source_rows": [
-            29,
             30
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 30,
+            "target": "",
+            "md": 3276.52,
+            "tvd": 2828.8,
+            "ns": -846.84,
+            "ew": 230.25,
+            "inc": 49.0,
+            "azi": 154.3
+          },
           "parameters": {}
         }
       ],
@@ -3485,10 +3951,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             31
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 31,
+            "target": "",
+            "md": 2520.0,
+            "tvd": 2441.99,
+            "ns": -261.43,
+            "ew": -43.24,
+            "inc": 50.81,
+            "azi": 162.97
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -3516,10 +3993,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 31,
+            "md": 2520.0,
+            "tvd": 2441.99,
+            "ns": -261.43,
+            "ew": -43.24,
+            "inc": 50.81,
+            "azi": 162.97
+          },
           "source_rows": [
             32
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 32,
+            "target": "",
+            "md": 2550.0,
+            "tvd": 2461.24,
+            "ns": -283.61,
+            "ew": -37.16,
+            "inc": 49.36,
+            "azi": 166.39
+          },
           "parameters": {}
         },
         {
@@ -3586,6 +4082,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 32,
+            "md": 2550.0,
+            "tvd": 2461.24,
+            "ns": -283.61,
+            "ew": -37.16,
+            "inc": 49.36,
+            "azi": 166.39
+          },
           "source_rows": [
             33,
             34,
@@ -3594,12 +4099,23 @@
           "targets": [
             "Entrada_SMRL99_v10"
           ],
+          "output_point": {
+            "source_row": 35,
+            "target": "Entrada_SMRL99_v10",
+            "md": 2986.12,
+            "tvd": 2663.0,
+            "ns": -633.0,
+            "ew": 108.0,
+            "inc": 82.0,
+            "azi": 156.05
+          },
           "parameters": {
             "curve_dls": [
+              3.0,
               3.0
             ],
             "dls_role": "solver_input",
-            "two_curve_dls_identified": false
+            "two_curve_dls_identified": true
           }
         },
         {
@@ -3646,6 +4162,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 35,
+            "md": 2986.12,
+            "tvd": 2663.0,
+            "ns": -633.0,
+            "ew": 108.0,
+            "inc": 82.0,
+            "azi": 156.05
+          },
           "source_rows": [
             36,
             37
@@ -3653,6 +4178,16 @@
           "targets": [
             "Saída_SMRL99_v10"
           ],
+          "output_point": {
+            "source_row": 37,
+            "target": "Saída_SMRL99_v10",
+            "md": 3398.24,
+            "tvd": 2686.0,
+            "ns": -1009.0,
+            "ew": 275.0,
+            "inc": 87.12,
+            "azi": 156.05
+          },
           "parameters": {}
         }
       ],
@@ -4338,10 +4873,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             38
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 38,
+            "target": "",
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -4369,10 +4915,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 38,
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             39
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 39,
+            "target": "",
+            "md": 1876.0,
+            "tvd": 1876.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "solver_family": "HOLD"
         },
@@ -4440,6 +5005,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 39,
+            "md": 1876.0,
+            "tvd": 1876.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             40,
             41,
@@ -4448,6 +5022,16 @@
           "targets": [
             "P1-33_AlvoIN_v17"
           ],
+          "output_point": {
+            "source_row": 42,
+            "target": "P1-33_AlvoIN_v17",
+            "md": 3254.94,
+            "tvd": 3240.0,
+            "ns": -81.0,
+            "ew": 22.0,
+            "inc": 30.13,
+            "azi": 164.8
+          },
           "parameters": {
             "inc_dls": [
               {
@@ -4502,6 +5086,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 42,
+            "md": 3254.94,
+            "tvd": 3240.0,
+            "ns": -81.0,
+            "ew": 22.0,
+            "inc": 30.13,
+            "azi": 164.8
+          },
           "source_rows": [
             43,
             44
@@ -4509,6 +5102,16 @@
           "targets": [
             "P1-33_AlvoOUT_v17"
           ],
+          "output_point": {
+            "source_row": 44,
+            "target": "P1-33_AlvoOUT_v17",
+            "md": 3605.21,
+            "tvd": 3515.0,
+            "ns": -291.0,
+            "ew": 72.0,
+            "inc": 40.93,
+            "azi": 167.09
+          },
           "parameters": {}
         }
       ],
@@ -5194,10 +5797,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             45
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 45,
+            "target": "",
+            "md": 3170.0,
+            "tvd": 3170.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -5225,10 +5839,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 45,
+            "md": 3170.0,
+            "tvd": 3170.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             46
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 46,
+            "target": "",
+            "md": 3186.61,
+            "tvd": 3186.61,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {}
         },
         {
@@ -5275,6 +5908,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 46,
+            "md": 3186.61,
+            "tvd": 3186.61,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             47,
             48
@@ -5282,6 +5924,16 @@
           "targets": [
             "Objetivo_IM2_v5"
           ],
+          "output_point": {
+            "source_row": 48,
+            "target": "Objetivo_IM2_v5",
+            "md": 4185.31,
+            "tvd": 4158.09,
+            "ns": 45.71,
+            "ew": 215.08,
+            "inc": 15.0,
+            "azi": 78.0
+          },
           "parameters": {}
         },
         {
@@ -5308,12 +5960,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 48,
+            "md": 4185.31,
+            "tvd": 4158.09,
+            "ns": 45.71,
+            "ew": 215.08,
+            "inc": 15.0,
+            "azi": 78.0
+          },
           "source_rows": [
             49
           ],
           "targets": [
             "Final Slant_IM2_v5"
           ],
+          "output_point": {
+            "source_row": 49,
+            "target": "Final Slant_IM2_v5",
+            "md": 4373.71,
+            "tvd": 4340.07,
+            "ns": 55.85,
+            "ew": 262.78,
+            "inc": 15.0,
+            "azi": 78.0
+          },
           "parameters": {}
         }
       ],
@@ -5811,10 +6482,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             50
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 50,
+            "target": "",
+            "md": 1296.0,
+            "tvd": 1296.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -5842,10 +6524,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 50,
+            "md": 1296.0,
+            "tvd": 1296.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             51
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 51,
+            "target": "",
+            "md": 3170.0,
+            "tvd": 3170.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {}
         },
         {
@@ -5892,6 +6593,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 51,
+            "md": 3170.0,
+            "tvd": 3170.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             52,
             53
@@ -5899,6 +6609,16 @@
           "targets": [
             "Objetivo_Perna Exp_IM2_v4"
           ],
+          "output_point": {
+            "source_row": 53,
+            "target": "Objetivo_Perna Exp_IM2_v4",
+            "md": 5474.08,
+            "tvd": 4497.0,
+            "ns": 1707.0,
+            "ew": -11.0,
+            "inc": 65.65,
+            "azi": 359.63
+          },
           "parameters": {}
         }
       ],
@@ -6325,10 +7045,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             54
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 54,
+            "target": "",
+            "md": 931.0,
+            "tvd": 931.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -6356,10 +7087,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 54,
+            "md": 931.0,
+            "tvd": 931.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             55
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 55,
+            "target": "",
+            "md": 1732.0,
+            "tvd": 1732.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {}
         },
         {
@@ -6426,12 +7176,31 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 55,
+            "md": 1732.0,
+            "tvd": 1732.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             56,
             57,
             58
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 58,
+            "target": "",
+            "md": 2942.33,
+            "tvd": 2858.0,
+            "ns": 318.0,
+            "ew": 212.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {
             "curve_dls": [
               2.424,
@@ -6465,12 +7234,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 58,
+            "md": 2942.33,
+            "tvd": 2858.0,
+            "ns": 318.0,
+            "ew": 212.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             59
           ],
           "targets": [
             "Entrada_TVD-13D_v8"
           ],
+          "output_point": {
+            "source_row": 59,
+            "target": "Entrada_TVD-13D_v8",
+            "md": 3093.33,
+            "tvd": 3009.0,
+            "ns": 318.0,
+            "ew": 212.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "linked_to": "OPTIMUM_ALIGN"
         },
@@ -6498,12 +7286,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 59,
+            "md": 3093.33,
+            "tvd": 3009.0,
+            "ns": 318.0,
+            "ew": 212.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             60
           ],
           "targets": [
             "Saída_TVD-13D_v8"
           ],
+          "output_point": {
+            "source_row": 60,
+            "target": "Saída_TVD-13D_v8",
+            "md": 3153.33,
+            "tvd": 3069.0,
+            "ns": 318.0,
+            "ew": 212.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "solver_family": "HOLD"
         }
@@ -7191,10 +7998,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             61
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 61,
+            "target": "",
+            "md": 1546.0,
+            "tvd": 1546.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -7220,7 +8038,39 @@
               "target": "Objetivo1",
               "method": "HOLD_TVD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 61,
+            "md": 1546.0,
+            "tvd": 1546.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            62
+          ],
+          "targets": [
+            "Objetivo1"
+          ],
+          "output_point": {
+            "source_row": 62,
+            "target": "Objetivo1",
+            "md": 4696.0,
+            "tvd": 4696.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "parameters": {},
+          "solver_family": "HOLD"
+        },
+        {
+          "method": "HOLD_TVD",
+          "stations": [
             {
               "source_row": 63,
               "linha": 3.0,
@@ -7240,7 +8090,39 @@
               "target": "Objetivo2",
               "method": "HOLD_TVD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 62,
+            "md": 4696.0,
+            "tvd": 4696.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "source_rows": [
+            63
+          ],
+          "targets": [
+            "Objetivo2"
+          ],
+          "output_point": {
+            "source_row": 63,
+            "target": "Objetivo2",
+            "md": 5906.0,
+            "tvd": 5906.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
+          "parameters": {},
+          "solver_family": "HOLD"
+        },
+        {
+          "method": "HOLD_TVD",
+          "stations": [
             {
               "source_row": 64,
               "linha": 4.0,
@@ -7262,15 +8144,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 63,
+            "md": 5906.0,
+            "tvd": 5906.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
-            62,
-            63,
             64
           ],
-          "targets": [
-            "Objetivo1",
-            "Objetivo2"
-          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 64,
+            "target": "",
+            "md": 6126.0,
+            "tvd": 6126.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "solver_family": "HOLD"
         }
@@ -7729,10 +8625,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             65
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 65,
+            "target": "",
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -7760,10 +8667,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 65,
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             66
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 66,
+            "target": "",
+            "md": 1744.0,
+            "tvd": 1744.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "solver_family": "HOLD"
         },
@@ -7791,10 +8717,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 66,
+            "md": 1744.0,
+            "tvd": 1744.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             67
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 67,
+            "target": "",
+            "md": 2111.0,
+            "tvd": 2111.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "solver_family": "HOLD"
         },
@@ -7822,10 +8767,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 67,
+            "md": 2111.0,
+            "tvd": 2111.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             68
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 68,
+            "target": "",
+            "md": 2261.0,
+            "tvd": 2260.57,
+            "ns": -4.21,
+            "ew": 8.86,
+            "inc": 7.5,
+            "azi": 115.41
+          },
           "parameters": {}
         },
         {
@@ -7892,12 +8856,31 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 68,
+            "md": 2261.0,
+            "tvd": 2260.57,
+            "ns": -4.21,
+            "ew": 8.86,
+            "inc": 7.5,
+            "azi": 115.41
+          },
           "source_rows": [
             69,
             70,
             71
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 71,
+            "target": "",
+            "md": 3361.98,
+            "tvd": 3010.0,
+            "ns": -309.82,
+            "ew": 654.45,
+            "inc": 69.38,
+            "azi": 112.09
+          },
           "parameters": {
             "curve_dls": [
               2.02,
@@ -7931,12 +8914,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 71,
+            "md": 3361.98,
+            "tvd": 3010.0,
+            "ns": -309.82,
+            "ew": 654.45,
+            "inc": 69.38,
+            "azi": 112.09
+          },
           "source_rows": [
             72
           ],
           "targets": [
             "P3-5_Alvo1_v13_ajust"
           ],
+          "output_point": {
+            "source_row": 72,
+            "target": "P3-5_Alvo1_v13_ajust",
+            "md": 3390.38,
+            "tvd": 3020.0,
+            "ns": -319.81,
+            "ew": 679.07,
+            "inc": 69.38,
+            "azi": 112.09
+          },
           "parameters": {},
           "linked_to": "OPTIMUM_ALIGN"
         },
@@ -8002,7 +9004,47 @@
               "target": "P3-5_Alvo2_v13",
               "method": "OPTIMUM_ALIGN",
               "method_status": "INHERITED"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 72,
+            "md": 3390.38,
+            "tvd": 3020.0,
+            "ns": -319.81,
+            "ew": 679.07,
+            "inc": 69.38,
+            "azi": 112.09
+          },
+          "source_rows": [
+            73,
+            74,
+            75
+          ],
+          "targets": [
+            "P3-5_Alvo2_v13"
+          ],
+          "output_point": {
+            "source_row": 75,
+            "target": "P3-5_Alvo2_v13",
+            "md": 3579.32,
+            "tvd": 3071.0,
+            "ns": -386.0,
+            "ew": 848.0,
+            "inc": 81.77,
+            "azi": 110.4
+          },
+          "parameters": {
+            "curve_dls": [
+              2.5,
+              2.5
+            ],
+            "dls_role": "solver_input",
+            "two_curve_dls_identified": true
+          }
+        },
+        {
+          "method": "OPTIMUM_ALIGN",
+          "stations": [
             {
               "source_row": 76,
               "linha": 12.0,
@@ -8064,24 +9106,40 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 75,
+            "md": 3579.32,
+            "tvd": 3071.0,
+            "ns": -386.0,
+            "ew": 848.0,
+            "inc": 81.77,
+            "azi": 110.4
+          },
           "source_rows": [
-            73,
-            74,
-            75,
             76,
             77,
             78
           ],
           "targets": [
-            "P3-5_Alvo2_v13",
             "P3-5_Alvo3_v13"
           ],
+          "output_point": {
+            "source_row": 78,
+            "target": "P3-5_Alvo3_v13",
+            "md": 4002.68,
+            "tvd": 3121.0,
+            "ns": -539.0,
+            "ew": 1239.0,
+            "inc": 90.0,
+            "azi": 117.0
+          },
           "parameters": {
             "curve_dls": [
+              2.5,
               2.5
             ],
             "dls_role": "solver_input",
-            "two_curve_dls_identified": false
+            "two_curve_dls_identified": true
           }
         },
         {
@@ -8128,6 +9186,15 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 78,
+            "md": 4002.68,
+            "tvd": 3121.0,
+            "ns": -539.0,
+            "ew": 1239.0,
+            "inc": 90.0,
+            "azi": 117.0
+          },
           "source_rows": [
             79,
             80
@@ -8135,6 +9202,16 @@
           "targets": [
             "P3-5_Alvo4_v13_ajust"
           ],
+          "output_point": {
+            "source_row": 80,
+            "target": "P3-5_Alvo4_v13_ajust",
+            "md": 4962.62,
+            "tvd": 3121.0,
+            "ns": -1036.99,
+            "ew": 2059.62,
+            "inc": 90.0,
+            "azi": 121.37
+          },
           "parameters": {}
         }
       ],
@@ -9635,10 +10712,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             81
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 81,
+            "target": "",
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -9666,10 +10754,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 81,
+            "md": 0.0,
+            "tvd": 0.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             82
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 82,
+            "target": "",
+            "md": 1802.0,
+            "tvd": 1802.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {}
         },
         {
@@ -9696,10 +10803,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 82,
+            "md": 1802.0,
+            "tvd": 1802.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             83
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 83,
+            "target": "",
+            "md": 2202.0,
+            "tvd": 2202.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "solver_family": "HOLD"
         },
@@ -9727,10 +10853,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 83,
+            "md": 2202.0,
+            "tvd": 2202.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             84
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 84,
+            "target": "",
+            "md": 2412.0,
+            "tvd": 2410.83,
+            "ns": -12.84,
+            "ew": -14.26,
+            "inc": 10.5,
+            "azi": 228.0
+          },
           "parameters": {}
         },
         {
@@ -9797,18 +10942,38 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 84,
+            "md": 2412.0,
+            "tvd": 2410.83,
+            "ns": -12.84,
+            "ew": -14.26,
+            "inc": 10.5,
+            "azi": 228.0
+          },
           "source_rows": [
             85,
             86,
             87
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 87,
+            "target": "",
+            "md": 3170.6,
+            "tvd": 2927.3,
+            "ns": -447.34,
+            "ew": -237.48,
+            "inc": 77.0,
+            "azi": 190.0
+          },
           "parameters": {
             "curve_dls": [
+              3.0,
               3.0
             ],
             "dls_role": "solver_input",
-            "two_curve_dls_identified": false
+            "two_curve_dls_identified": true
           }
         },
         {
@@ -9835,12 +11000,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 87,
+            "md": 3170.6,
+            "tvd": 2927.3,
+            "ns": -447.34,
+            "ew": -237.48,
+            "inc": 77.0,
+            "azi": 190.0
+          },
           "source_rows": [
             88
           ],
           "targets": [
             "P4-16_v8_Alvo2"
           ],
+          "output_point": {
+            "source_row": 88,
+            "target": "P4-16_v8_Alvo2",
+            "md": 3215.05,
+            "tvd": 2937.3,
+            "ns": -490.0,
+            "ew": -245.0,
+            "inc": 77.0,
+            "azi": 190.0
+          },
           "parameters": {},
           "linked_to": "OPTIMUM_ALIGN"
         },
@@ -9906,7 +11090,47 @@
               "target": "P4-16_v8_Alvo3",
               "method": "OPTIMUM_ALIGN",
               "method_status": "INHERITED"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 88,
+            "md": 3215.05,
+            "tvd": 2937.3,
+            "ns": -490.0,
+            "ew": -245.0,
+            "inc": 77.0,
+            "azi": 190.0
+          },
+          "source_rows": [
+            89,
+            90,
+            91
+          ],
+          "targets": [
+            "P4-16_v8_Alvo3"
+          ],
+          "output_point": {
+            "source_row": 91,
+            "target": "P4-16_v8_Alvo3",
+            "md": 3707.09,
+            "tvd": 2992.0,
+            "ns": -975.0,
+            "ew": -222.0,
+            "inc": 89.41,
+            "azi": 162.72
+          },
+          "parameters": {
+            "curve_dls": [
+              3.0,
+              3.0
+            ],
+            "dls_role": "solver_input",
+            "two_curve_dls_identified": true
+          }
+        },
+        {
+          "method": "OPTIMUM_ALIGN",
+          "stations": [
             {
               "source_row": 92,
               "linha": 12.0,
@@ -9968,24 +11192,40 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 91,
+            "md": 3707.09,
+            "tvd": 2992.0,
+            "ns": -975.0,
+            "ew": -222.0,
+            "inc": 89.41,
+            "azi": 162.72
+          },
           "source_rows": [
-            89,
-            90,
-            91,
             92,
             93,
             94
           ],
           "targets": [
-            "P4-16_v8_Alvo3",
             "P4-16_v8_Alvo4"
           ],
+          "output_point": {
+            "source_row": 94,
+            "target": "P4-16_v8_Alvo4",
+            "md": 4097.73,
+            "tvd": 2996.0,
+            "ns": -1348.0,
+            "ew": -106.0,
+            "inc": 90.0,
+            "azi": 163.32
+          },
           "parameters": {
             "curve_dls": [
+              3.0,
               3.0
             ],
             "dls_role": "solver_input",
-            "two_curve_dls_identified": false
+            "two_curve_dls_identified": true
           }
         },
         {
@@ -10012,12 +11252,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 94,
+            "md": 4097.73,
+            "tvd": 2996.0,
+            "ns": -1348.0,
+            "ew": -106.0,
+            "inc": 90.0,
+            "azi": 163.32
+          },
           "source_rows": [
             95
           ],
           "targets": [
             "P4-16_v8_Alvo5"
           ],
+          "output_point": {
+            "source_row": 95,
+            "target": "P4-16_v8_Alvo5",
+            "md": 4334.7,
+            "tvd": 2996.0,
+            "ns": -1575.0,
+            "ew": -38.0,
+            "inc": 90.0,
+            "azi": 163.32
+          },
           "parameters": {}
         }
       ],
@@ -11427,10 +12686,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             96
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 96,
+            "target": "",
+            "md": 2664.0,
+            "tvd": 2663.93,
+            "ns": -0.21,
+            "ew": 8.22,
+            "inc": 1.07,
+            "azi": 144.54
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -11456,7 +12726,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 96,
+            "md": 2664.0,
+            "tvd": 2663.93,
+            "ns": -0.21,
+            "ew": 8.22,
+            "inc": 1.07,
+            "azi": 144.54
+          },
+          "source_rows": [
+            97
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 97,
+            "target": "",
+            "md": 2688.0,
+            "tvd": 2687.92,
+            "ns": -0.56,
+            "ew": 8.48,
+            "inc": 1.0,
+            "azi": 144.54
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 98,
               "linha": 3.0,
@@ -11476,7 +12775,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 97,
+            "md": 2688.0,
+            "tvd": 2687.92,
+            "ns": -0.56,
+            "ew": 8.48,
+            "inc": 1.0,
+            "azi": 144.54
+          },
+          "source_rows": [
+            98
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 98,
+            "target": "",
+            "md": 2694.0,
+            "tvd": 2693.92,
+            "ns": -0.65,
+            "ew": 8.54,
+            "inc": 1.0,
+            "azi": 144.54
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 99,
               "linha": 4.0,
@@ -11496,7 +12824,36 @@
               "target": "",
               "method": "INC_AZI_MD",
               "method_status": "EXPLICIT"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 98,
+            "md": 2694.0,
+            "tvd": 2693.92,
+            "ns": -0.65,
+            "ew": 8.54,
+            "inc": 1.0,
+            "azi": 144.54
+          },
+          "source_rows": [
+            99
+          ],
+          "targets": [],
+          "output_point": {
+            "source_row": 99,
+            "target": "",
+            "md": 2704.0,
+            "tvd": 2703.92,
+            "ns": -0.79,
+            "ew": 8.64,
+            "inc": 1.0,
+            "azi": 144.54
+          },
+          "parameters": {}
+        },
+        {
+          "method": "INC_AZI_MD",
+          "stations": [
             {
               "source_row": 100,
               "linha": 5.0,
@@ -11518,13 +12875,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 99,
+            "md": 2704.0,
+            "tvd": 2703.92,
+            "ns": -0.79,
+            "ew": 8.64,
+            "inc": 1.0,
+            "azi": 144.54
+          },
           "source_rows": [
-            97,
-            98,
-            99,
             100
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 100,
+            "target": "",
+            "md": 2734.0,
+            "tvd": 2733.91,
+            "ns": -0.78,
+            "ew": 8.31,
+            "inc": 2.01,
+            "azi": 295.62
+          },
           "parameters": {}
         },
         {
@@ -11569,7 +12942,39 @@
               "target": "PC1_AC_v11",
               "method": "DOGLEG_TOOLFACE",
               "method_status": "INHERITED"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 100,
+            "md": 2734.0,
+            "tvd": 2733.91,
+            "ns": -0.78,
+            "ew": 8.31,
+            "inc": 2.01,
+            "azi": 295.62
+          },
+          "source_rows": [
+            101,
+            102
+          ],
+          "targets": [
+            "PC1_AC_v11"
+          ],
+          "output_point": {
+            "source_row": 102,
+            "target": "PC1_AC_v11",
+            "md": 3484.58,
+            "tvd": 3219.77,
+            "ns": 209.44,
+            "ew": -427.92,
+            "inc": 77.94,
+            "azi": 295.73
+          },
+          "parameters": {}
+        },
+        {
+          "method": "DOGLEG_TOOLFACE",
+          "stations": [
             {
               "source_row": 103,
               "linha": 8.0,
@@ -11609,7 +13014,39 @@
               "target": "IN_HORIZONTAL_V4",
               "method": "DOGLEG_TOOLFACE",
               "method_status": "INHERITED"
-            },
+            }
+          ],
+          "start_point": {
+            "source_row": 102,
+            "md": 3484.58,
+            "tvd": 3219.77,
+            "ns": 209.44,
+            "ew": -427.92,
+            "inc": 77.94,
+            "azi": 295.73
+          },
+          "source_rows": [
+            103,
+            104
+          ],
+          "targets": [
+            "IN_HORIZONTAL_V4"
+          ],
+          "output_point": {
+            "source_row": 104,
+            "target": "IN_HORIZONTAL_V4",
+            "md": 3839.21,
+            "tvd": 3249.0,
+            "ns": 365.0,
+            "ew": -745.0,
+            "inc": 86.25,
+            "azi": 296.19
+          },
+          "parameters": {}
+        },
+        {
+          "method": "DOGLEG_TOOLFACE",
+          "stations": [
             {
               "source_row": 105,
               "linha": 10.0,
@@ -11651,19 +13088,32 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 104,
+            "md": 3839.21,
+            "tvd": 3249.0,
+            "ns": 365.0,
+            "ew": -745.0,
+            "inc": 86.25,
+            "azi": 296.19
+          },
           "source_rows": [
-            101,
-            102,
-            103,
-            104,
             105,
             106
           ],
           "targets": [
-            "PC1_AC_v11",
-            "IN_HORIZONTAL_V4",
             "PC2_AC_v11"
           ],
+          "output_point": {
+            "source_row": 106,
+            "target": "PC2_AC_v11",
+            "md": 4346.76,
+            "tvd": 3249.0,
+            "ns": 594.37,
+            "ew": -1197.69,
+            "inc": 90.37,
+            "azi": 296.94
+          },
           "parameters": {}
         },
         {
@@ -11690,12 +13140,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 106,
+            "md": 4346.76,
+            "tvd": 3249.0,
+            "ns": 594.37,
+            "ew": -1197.69,
+            "inc": 90.37,
+            "azi": 296.94
+          },
           "source_rows": [
             107
           ],
           "targets": [
             "OUT_HORIZONTAL_V4"
           ],
+          "output_point": {
+            "source_row": 107,
+            "target": "OUT_HORIZONTAL_V4",
+            "md": 4593.75,
+            "tvd": 3247.4,
+            "ns": 706.26,
+            "ew": -1417.87,
+            "inc": 90.37,
+            "azi": 296.94
+          },
           "parameters": {},
           "solver_family": "HOLD"
         }
@@ -12812,10 +14281,21 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": null,
           "source_rows": [
             108
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 108,
+            "target": "",
+            "md": 1875.0,
+            "tvd": 1875.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "role": "initial_line_only"
         },
@@ -12843,10 +14323,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 108,
+            "md": 1875.0,
+            "tvd": 1875.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             109
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 109,
+            "target": "",
+            "md": 1985.0,
+            "tvd": 1985.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "parameters": {},
           "solver_family": "HOLD"
         },
@@ -12874,10 +14373,29 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 109,
+            "md": 1985.0,
+            "tvd": 1985.0,
+            "ns": 0.0,
+            "ew": 0.0,
+            "inc": 0.0,
+            "azi": 0.0
+          },
           "source_rows": [
             110
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 110,
+            "target": "",
+            "md": 2335.0,
+            "tvd": 2333.23,
+            "ns": -12.84,
+            "ew": 27.63,
+            "inc": 10.0,
+            "azi": 114.93
+          },
           "parameters": {}
         },
         {
@@ -12944,12 +14462,31 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 110,
+            "md": 2335.0,
+            "tvd": 2333.23,
+            "ns": -12.84,
+            "ew": 27.63,
+            "inc": 10.0,
+            "azi": 114.93
+          },
           "source_rows": [
             111,
             112,
             113
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 113,
+            "target": "",
+            "md": 2774.44,
+            "tvd": 2744.25,
+            "ns": -79.7,
+            "ew": 160.07,
+            "inc": 8.5,
+            "azi": 133.87
+          },
           "parameters": {
             "curve_dls": [
               3.25,
@@ -12983,12 +14520,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 113,
+            "md": 2774.44,
+            "tvd": 2744.25,
+            "ns": -79.7,
+            "ew": 160.07,
+            "inc": 8.5,
+            "azi": 133.87
+          },
           "source_rows": [
             114
           ],
           "targets": [
             "WWC 2750 (XP 3m CTC)"
           ],
+          "output_point": {
+            "source_row": 114,
+            "target": "WWC 2750 (XP 3m CTC)",
+            "md": 2779.44,
+            "tvd": 2749.2,
+            "ns": -80.21,
+            "ew": 160.6,
+            "inc": 8.5,
+            "azi": 133.87
+          },
           "parameters": {},
           "linked_to": "OPTIMUM_ALIGN"
         },
@@ -13056,12 +14612,31 @@
               "method_status": "INHERITED"
             }
           ],
+          "start_point": {
+            "source_row": 114,
+            "md": 2779.44,
+            "tvd": 2749.2,
+            "ns": -80.21,
+            "ew": 160.6,
+            "inc": 8.5,
+            "azi": 133.87
+          },
           "source_rows": [
             115,
             116,
             117
           ],
           "targets": [],
+          "output_point": {
+            "source_row": 117,
+            "target": "",
+            "md": 2934.48,
+            "tvd": 2903.71,
+            "ns": -88.95,
+            "ew": 168.98,
+            "inc": 5.63,
+            "azi": 148.83
+          },
           "parameters": {
             "curve_dls": [
               2.95,
@@ -13095,12 +14670,31 @@
               "method_status": "EXPLICIT"
             }
           ],
+          "start_point": {
+            "source_row": 117,
+            "md": 2934.48,
+            "tvd": 2903.71,
+            "ns": -88.95,
+            "ew": 168.98,
+            "inc": 5.63,
+            "azi": 148.83
+          },
           "source_rows": [
             118
           ],
           "targets": [
             "WWC 2915 (soft touch)"
           ],
+          "output_point": {
+            "source_row": 118,
+            "target": "WWC 2915 (soft touch)",
+            "md": 2944.48,
+            "tvd": 2913.66,
+            "ns": -89.79,
+            "ew": 169.49,
+            "inc": 5.63,
+            "azi": 148.83
+          },
           "parameters": {},
           "linked_to": "OPTIMUM_ALIGN"
         }

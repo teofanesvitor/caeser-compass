@@ -10,15 +10,17 @@ class WellTrajectory:
             azi,
             north_offset=0.0,
             east_offset=0.0,
+            tvd_inicial=0.0,
             vs_azimuth=None
     ):
         """
-        md  : lista de measured depth (m)
-        inc : lista de inclinação (graus)
-        azi : lista de azimute (graus, 0° = Norte, sentido horário)
+        md         : lista de measured depth (m)
+        inc        : lista de inclinação (graus)
+        azi        : lista de azimute (graus, 0° = Norte, sentido horário)
 
         north_offset : offset Norte da cabeça do poço
         east_offset  : offset Leste da cabeça do poço
+        tvd_inicial   : TVD inicial na cabeça do poço (m, padrão = 0.0)
         vs_azimuth   : azimute da vertical section (graus)
                        se None, será calculado automaticamente
         """
@@ -35,6 +37,7 @@ class WellTrajectory:
 
         self.north_offset = float(north_offset)
         self.east_offset = float(east_offset)
+        self.tvd_inicial = float(tvd_inicial)
 
         self.user_vs_azimuth = (
             None if vs_azimuth is None
@@ -50,9 +53,10 @@ class WellTrajectory:
         self.east = np.zeros(n)
         self.tvd = np.zeros(n)
 
-        # Offset inicial da cabeça do poço
+        # Offsets iniciais da cabeça do poço
         self.north[0] = self.north_offset
         self.east[0] = self.east_offset
+        self.tvd[0] = self.tvd_inicial
 
         self.horizontal_disp = np.zeros(n)
         self.traj_azimuth = np.zeros(n)
@@ -129,26 +133,9 @@ class WellTrajectory:
             )
 
             tol = 1e-10
+            straight_tol = 1e-3
 
-            # Threshold numérico para identificar doglegs indistinguíveis
-            # de uma trajetória reta na precisão de ponto flutuante.
-            # Como INC/AZI são mantidos sem arredondamento, não é necessário
-            # absorver diferenças angulares de engenharia nessa classificação.
-            straight_tol = 1e-8
-
-            # ==========================================================
             # TURN
-            # ==========================================================
-            #
-            # O azimute de um ponto vertical (Inc = 0) é indefinido.
-            # Portanto, não existe "turn" físico quando:
-            #   1) o trecho começa na vertical; ou
-            #   2) o trecho termina na vertical.
-            #
-            # Nos demais casos, o turn usa a menor diferença angular
-            # assinada entre os azimutes, evitando erros em 0/360°.
-            # ==========================================================
-
             starting_from_vertical = abs(inc1) < tol
             ending_at_vertical = abs(inc2) < tol
 
@@ -161,72 +148,41 @@ class WellTrajectory:
 
                 self.turn[i] = delta_azi_deg / dmd * 30.0
 
-            # ==========================================================
             # TOOLFACE
-            # ==========================================================
-            #
-            # Casos singulares:
-            #   - início vertical: o azimute do novo trecho define o
-            #     toolface;
-            #   - final vertical: o azimute final é indefinido, então
-            #     o toolface deve ser obtido diretamente da geometria
-            #     da curva, sem usar o sinal do turn.
-            #
-            # Para trechos não singulares, mantém-se a convenção atual:
-            # o sinal do turn determina o lado do toolface.
-            # ==========================================================
-
             if starting_from_vertical:
-
                 self.toolface[i] = normalize_angle_deg(
                     np.degrees(azi2)
                 )
-
             elif abs(dogleg) < straight_tol:
-
-                # Trajetória reta (dogleg abaixo do ruído numérico)
                 self.toolface[i] = 0.0
-
             else:
-
                 num = (
                     np.cos(inc1) * np.cos(dogleg)
                     - np.cos(inc2)
                 )
-
                 den = (
                     np.sin(inc1) * np.sin(dogleg)
                 )
 
                 if abs(den) < straight_tol:
                     self.toolface[i] = 0.0
-
                 else:
                     arg = np.clip(num / den, -1.0, 1.0)
                     tf = np.degrees(np.arccos(arg))
 
                     if ending_at_vertical:
-                        # Ex.: 35.49°/33.69° -> 0°/0°
-                        # A geometria fornece 180° para esta curva.
                         self.toolface[i] = normalize_angle_deg(tf)
                     else:
                         self.toolface[i] = (
                             np.sign(self.turn[i]) * tf
                         )
 
-        # ==========================================================
         # VS Azimuth
-        # ==========================================================
-
         if self.user_vs_azimuth is None:
-
             deltaN = self.north[-1] - self.north[0]
             deltaE = self.east[-1] - self.east[0]
-
             self.vs_azimuth = np.arctan2(deltaE, deltaN)
-
         else:
-
             self.vs_azimuth = self.user_vs_azimuth
 
         # Vertical Section
@@ -255,17 +211,15 @@ class WellTrajectory:
 
 
 # =========================
-# Converção
+# Conversão
 # =========================
 
 
 def rad2deg(x):
-
     return x * 180 / pi
 
 
 def deg2rad(x):
-
     return x * pi / 180
 
 
@@ -274,17 +228,17 @@ def normalize_angle_deg(a):
 
 
 def normalize_angle_rad(a):
-    return a % 2*pi
+    return a % (2 * pi)
 
 
 # =========================
 # TARGET CHECK (NOVO)
 # =========================
 
-TOL = 1e-3  # ~0 (1 mm)
+TOL = 1e-2
 
 
-def target_reached(point, target, tolerance=TOL):
+def target_reached(point, target):
     if target is None:
         return False
     else:
@@ -293,9 +247,9 @@ def target_reached(point, target, tolerance=TOL):
         dew = abs(point["ew"] - target["ew"])
 
     return (
-        dtvd <= tolerance and
-        dns <= tolerance and
-        dew <= tolerance
+        dtvd <= TOL and
+        dns <= TOL and
+        dew <= TOL
     )
 
 
@@ -319,7 +273,6 @@ def gamma_factor(length, eps):
 
 
 def estimated(dn, de, dtvd, theta0, phi0):
-
     theta_est = np.arctan2(dtvd, np.sqrt(dn*dn + de*de)) if (
             theta0 == 0) else abs(np.arctan2(dtvd, np.sqrt(dn*dn + de*de)) - theta0)
 

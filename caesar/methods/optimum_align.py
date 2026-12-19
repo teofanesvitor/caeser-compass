@@ -4,7 +4,7 @@ from math import pi, sin
 import numpy as np
 from scipy.optimize import least_squares
 
-from caesar.core.clsTrajectoryCalculation import (
+from clsTrajectoryCalculation import (
     WellTrajectory,
     deg2rad,
     gamma_factor,
@@ -15,9 +15,9 @@ from caesar.core.clsTrajectoryCalculation import (
 )
 
 
-POSITION_TOL = 1e-4
+POSITION_TOL = 1e-3
 ARCSIN_EPS = 1e-12
-BOUNDS = ([0.0, 0.0, 25.0], [pi, 2 * pi, 1e6])
+BOUNDS = ([0.0, 0.0, 1.0], [pi, 2 * pi, 1e6])
 
 
 def target_direction_guess(delta_tvd, delta_n, delta_e):
@@ -211,7 +211,9 @@ def _curve_hold_curve_residuals(
 
 
 def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, delta_tvd, delta_n, delta_e):
-    # Solve one curve-hold-curve candidate for the current DLS pair.
+    # Solve one curve-hold-curve candidate with a fixed DLS pair, warm-started
+    # from the previous candidate's solution (consecutive DLS values in the
+    # sweep are close, so their optimal solutions are close too).
     dls1_rad = deg2rad(dls1)
     dls2_rad = deg2rad(dls2)
 
@@ -222,10 +224,10 @@ def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, d
         args=(theta0, phi0, theta_f, phi_f, dls1_rad, dls2_rad, *trig_consts, delta_tvd, delta_n, delta_e),
         method="trf",
         tr_solver="exact",
-        ftol=1e-12,
-        xtol=1e-12,
-        gtol=1e-12,
-        max_nfev=3000,
+        ftol=1e-8,
+        xtol=1e-8,
+        gtol=1e-8,
+        max_nfev=300,
     )
 
     if not res.success:
@@ -244,58 +246,115 @@ def _solve_with_dls(theta0, phi0, theta_f, phi_f, dls1, dls2, trig_consts, x0, d
     )
 
 
+
 def solve_curve_hold_curve_with_dls_relax(
-    theta0_deg, phi0_deg, theta_f_deg, phi_f_deg, dls1, dls2,
-    delta_tvd, delta_n, delta_e, step=0.1, max_iter=200,
+    theta0_deg,
+    phi0_deg,
+    theta_f_deg,
+    phi_f_deg,
+    dls1,
+    dls2,
+    delta_tvd,
+    delta_n,
+    delta_e,
+    coarse_step=0.10,
+    fine_step=0.01,
+    max_iter=200,
     residual_tol=POSITION_TOL,
 ):
-    """Solve CHC, progressively increasing both DLS inputs if needed.
-
-    Each attempt uses one initial geometric guess. If it does not close
-    the target, the next attempt increases both DLS values by step and
-    reuses the previous numerical solution as its initial guess.
-    """
-    if dls1 is None or dls2 is None or dls1 <= 0 or dls2 <= 0:
-        raise ValueError("DLS1 e DLS2 devem ser positivos e informados")
-
     theta0 = deg2rad(theta0_deg)
     phi0 = deg2rad(phi0_deg)
     theta_f = deg2rad(theta_f_deg)
     phi_f = deg2rad(phi_f_deg)
+
     trig_consts = (
-        np.cos(theta0), np.sin(theta0) * np.cos(phi0), np.sin(theta0) * np.sin(phi0),
-        np.cos(theta_f), np.sin(theta_f) * np.cos(phi_f), np.sin(theta_f) * np.sin(phi_f),
+        np.cos(theta0),
+        np.sin(theta0) * np.cos(phi0),
+        np.sin(theta0) * np.sin(phi0),
+        np.cos(theta_f),
+        np.sin(theta_f) * np.cos(phi_f),
+        np.sin(theta_f) * np.sin(phi_f),
     )
 
-    theta_guess, phi_guess = target_direction_guess(delta_tvd, delta_n, delta_e)
+    theta_guess, phi_guess = target_direction_guess(
+        delta_tvd, delta_n, delta_e
+    )
+
     x0 = np.array([
         0.5 * (theta_guess + theta_f) % pi,
         phi_guess % (2 * pi),
         max(np.hypot(delta_n, delta_e) * 0.3, 25.0),
     ])
-    best_error = float("inf")
+
+    # 1. Busca exploratória
+    lower_candidate = None
+    upper_candidate = None
+    upper_dls = None
 
     for i in range(max_iter):
-        current_dls1 = dls1 + i * step
-        current_dls2 = dls2 + i * step
+        current_dls1 = dls1 + i * coarse_step
+        current_dls2 = dls2 + i * coarse_step
+
         candidate = _solve_with_dls(
-            theta0, phi0, theta_f, phi_f, current_dls1, current_dls2,
-            trig_consts, x0, delta_tvd, delta_n, delta_e,
+            theta0, phi0, theta_f, phi_f,
+            current_dls1, current_dls2,
+            trig_consts, x0,
+            delta_tvd, delta_n, delta_e
         )
+
         if candidate is None:
             continue
 
-        error, theta, phi, hold_length, _, _, x_sol = candidate
-        best_error = min(best_error, error)
+        error, _, _, _, _, _, x_sol = candidate
         x0 = x_sol
-        if error <= residual_tol:
-            return theta, phi, hold_length, current_dls1, current_dls2
 
-    raise RuntimeError(
-        "Optimum Align não encontrou solução dentro da tolerância "
-        f"de {residual_tol:.6g} m após {max_iter} tentativas. "
-        f"Melhor resíduo: {best_error:.6g} m."
-    )
+        if error <= residual_tol:
+            upper_candidate = candidate
+            upper_dls = i
+            break
+
+        lower_candidate = candidate
+
+    if upper_candidate is None:
+        raise RuntimeError(
+            "Solver nao encontrou fechamento mesmo aumentando o DLS"
+        )
+
+    # Se o DLS inicial já fecha, não há necessidade de refinamento.
+    if upper_dls == 0:
+        _, theta, phi, hold, best_dls1, best_dls2, _ = upper_candidate
+        return theta, phi, hold, best_dls1, best_dls2
+
+    # 2. Refinamento entre o último intervalo inviável
+    # e o primeiro intervalo viável.
+    best = upper_candidate
+
+    for j in range(1, round(coarse_step / fine_step) + 1):
+        current_dls1 = dls1 + (upper_dls - 1) * coarse_step + j * fine_step
+        current_dls2 = dls2 + (upper_dls - 1) * coarse_step + j * fine_step
+
+        candidate = _solve_with_dls(
+            theta0, phi0, theta_f, phi_f,
+            current_dls1, current_dls2,
+            trig_consts, x0,
+            delta_tvd, delta_n, delta_e
+        )
+
+        if candidate is None:
+            continue
+
+        error, _, _, _, _, _, x_sol = candidate
+        x0 = x_sol
+
+        if error <= residual_tol:
+            best = candidate
+            break
+
+    _, theta, phi, hold_length, best_dls1, best_dls2, _ = best
+
+    return theta, phi, hold_length, best_dls1, best_dls2
+
+
 
 def arc_lengths(theta0_deg, phi0_deg, theta_deg, phi_deg, theta_f_deg, phi_f_deg, dls1, dls2):
     theta0 = deg2rad(theta0_deg)
@@ -473,4 +532,3 @@ def calculate_optimum_align(params):
         section_types.append(segment["sectionType"])
 
     return _build_results(last, lengths, inc, azi, section_types, target, include_start=False)
-

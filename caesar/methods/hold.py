@@ -1,6 +1,6 @@
 import numpy as np
 
-from caesar.core.clsTrajectoryCalculation import (
+from clsTrajectoryCalculation import (
     WellTrajectory,
     deg2rad,
     target_reached,
@@ -14,8 +14,8 @@ def _compute_delta_md(method, align, last_data, values, target):
     if align:
         if method == "tvd":
             return (target["tvd"] - last_data["verticalDepth"]) / cos_inc
-        dist = target["ns"] * cos_inc + target["ew"] * sin_inc
-        return (dist - last_data["displacement"]) / sin_inc
+        
+        return ((target["ns"] - last_data["ns"]) ** 2 + (target["ew"] - last_data["ew"]) ** 2) ** 0.5 / sin_inc
 
     if method == "md":
         return values["extension"]
@@ -30,7 +30,7 @@ def calculate_hold(params):
     values = params["values"]
     target = params.get("target", {})
     align = params.get("align_on_target", False)
-
+    
     inc, azi, last_md = last_data["inclination"], last_data["azimuth"], last_data["depth"]
     delta_md = _compute_delta_md(method, align, last_data, values, target)
     md_final = last_md + delta_md
@@ -57,7 +57,8 @@ def calculate_hold(params):
         "sectionType": f"Hold {method}",
         "target": "",
     }
+
     if align and target_reached(point, target):
-        point["target"] = target.get("name", "")
-        print(point["target"])
+            point["target"] = target.get("name", "")
+
     return [point]
